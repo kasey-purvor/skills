@@ -56,6 +56,7 @@ $K/scripts/codex-run.sh --name con-123-build --dir /abs/path/.claude/worktrees/c
 - To wake only on events that matter, watch the events file for `turn.failed`, `error`
   or `turn.completed` if your harness has a monitor tool.
 - Non-zero commands are normal early in a test-first run: the failing test is meant to fail.
+- `state: FAILED` from the status script, or a `FAILED: Reconnecting...` line from the launcher, does not by itself mean the run failed. A dropped connection that Codex recovers from leaves an `error` event behind while the run carries on. Trust the exit notification and the report file.
 
 ## When it finishes
 
