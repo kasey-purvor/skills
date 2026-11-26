@@ -65,9 +65,9 @@ These stay as written in every repo, because shared pieces rely on them. The hou
   - Do two other texts stay the same in every repo? They are the opening paragraph of the Scheduled runs section, and the line under the stack table saying the table is the whole list. The closed tickets say he ruled them fixed in version 1. That could not be checked against his words, and he did not mention them on 26 November.
 - A section may hold a few slots for the repo's own values: its Linear team, its check command, its nearest thing to production. The demo marks each slot.
 
-Two pieces have drafted text that is not yet in any repo. Kasey agreed the first form of each on 25 November. Each is put to him again, word for word, at the step where it lands:
+Two pieces have drafted text. Kasey agreed the first form of each on 25 November. Each is put to him again, word for word, at the step where it lands:
 
-- **The tickets section.** The text is in `agents-tickets.md` in this folder. That file is a draft of wording, not a place where tickets are filed.
+- **The tickets section.** The text is in `agents-tickets.md` in this folder. That file holds wording, and is not a place where tickets are filed. He approved the text on 26 November, and it went into Org Assist's `AGENTS.md` that day, in pull request 22.
 - **The builder's lines on briefs and tickets.** The text is in `builder-ticket-lines.md` in this folder. They go in the builder definition.
 
 What happens to four lines of Org Assist's `AGENTS.md` (line numbers on 26 November):
@@ -76,6 +76,8 @@ What happens to four lines of Org Assist's `AGENTS.md` (line numbers on 26 Novem
 - **Line 52 stays.** It tells the sender to name the handbook topics in every brief. Kasey, 26 November, on briefs naming them as well as the ticket carrying them: "We purposefully did that so there's duplication."
 - **Line 54 changes.** Its sentences on a builder moving its tickets go, because the tickets section covers them. Its clause on an ADR change "carried in its brief" becomes "on its ticket or plan". His words, 25 November: "apart from ADRs when they've been previously approved by a plan".
 - In lines 47, 48 and 52, the word "chapters" becomes "topics" (DEV-34).
+
+All of this was done in pull request 22 on 26 November. The "Decisions" house rule was left in place as well, at his choice, so that rule is in the house rules and in the tickets table.
 
 ### What the tickets section settles
 
@@ -88,8 +90,16 @@ What happens to four lines of Org Assist's `AGENTS.md` (line numbers on 26 Novem
   - Done: tested there.
   - In Org Assist the nearest thing to production is the developer's machine for now, so In Review starts when the pull request merges.
 - **What moves a ticket.** The agent, every time. Kasey, 26 November: "we don't rely on linear for status moving, necessarily, and we put the instructions there for the agent anyway, so it's belt and braces." Linear, or later a deploy pipeline, making the same move by itself is a backup, and is left for later (see "Linear settings").
-- **A ticket with no pull request**, such as a spike, is Done when what it asked for is recorded on it. A stream's parent ticket follows the `stream` skill **(not yet confirmed)**. This sentence is put to him with the section's text.
+- **A ticket with no pull request**, such as a spike, is Done when what it asked for is recorded on it. A stream's parent ticket follows the `stream` skill. He kept this sentence on 26 November: "OK, keep it."
 - **The ticket is the specification.** The builder, and the reviewer who checks the work against the ticket, read its description, its comments and the handbook topics on its `Standards:` line. The verifier reads the ticket too. Kasey, 26 November: "of course the verifier should be looking at the ... ticket." Which handbook topics the verifier reads is left to it. The bug hunter reads only the code. A change of plan goes on the ticket, not into a brief.
+
+### Two words: decision and ruling
+
+Kasey asked for an easy distinction on 26 November, after the two got mixed up.
+
+- A **decision** is a point in a piece of work that the ticket does not settle. Whoever is doing the work settles it or stops to ask him, and the outcome goes on the ticket. Nobody gates it. His words: "I tend to use decisions as a keyword for when agents pause to ask me for something ... or at least when they aren't sure which way to go because the spec isn't clear enough."
+- A **ruling** is something he decided that later work must follow. It goes in the file of rulings, only in a wrap-up and on his yes.
+- The file is renamed from `docs/decisions.md` to `docs/rulings.md`. He chose to rename whichever side was simpler, and the file's name is one exact string that a search finds completely. The two terms also go into the vocabulary file among the setup skill's files, so that a new repo starts with them. Both are DEV-37.
 
 ### Briefs
 
@@ -169,6 +179,7 @@ The hooks are part of the setup. They are why the text can be short.
 - **What was planned**, and is not being done now: for the repo's Linear team, a pull request opening sets In Progress, and a merge sets In Review. Nothing sets In Review before the merge. He has not ruled on it.
 - When it is done, the agent does it through Linear's API (application programming interface). Kasey does nothing by hand in the dashboard.
 - **How it is today on the OrgAssist team.** Its rules are: a pull request opening sets In Progress, a review request sets In Review, and a merge sets nothing. On its last two finished tickets, every status change was made by an agent, including Done about 95 seconds after each merge. Linear moved nothing by itself.
+- **On the Dev team it is different.** On 26 November Linear moved DEV-18 to Done by itself, two seconds after its pull request merged. The branch name carried the ticket's id, and that alone linked the two. Done now means tested, so a pull request for a Dev team ticket either uses a branch name without the ticket's id, or the agent puts the ticket back to In Review until the test has passed.
 - **What has been tried.** Reading a team's rules through the API works, and the calls to create, change and delete a rule exist. No write has been tried. Before relying on it, confirm that Linear's link to GitHub acts on that team at all.
 
 ## 5. Part 3: the setup skill
@@ -232,7 +243,7 @@ The work is tracked in the Linear Dev team, under the SDLC project, as stream DE
 
 ### The order
 
-The order is the agent's to choose. Kasey, 26 November: "Yes, you choose." The steps, one ticket to a step, are on the stream ticket, DEV-35. The reasoning behind them **(the agent's)**:
+The order is the agent's to choose. Kasey, 26 November: "Yes, you choose." The steps, one ticket to a step, are on the stream ticket, DEV-35. On 26 November the `linear` skill was moved up to step 3, so that the skill and `AGENTS.md` disagree about the statuses for as short a time as possible. The reasoning behind the order **(the agent's)**:
 
 - **The core lands first.** A rule is added to `AGENTS.md`, and merged, before it is taken out of a shared piece. The skills are one folder used by every session, so an edit there takes effect at once.
 - **The other sessions in the repo are told when it merges.** A session keeps the `AGENTS.md` it started with until it restarts or compacts.
@@ -273,6 +284,7 @@ Each of these stands alone and does not hold up the rest.
 | Subagents are to get the domain document and the trimmed context by a hook. Whether that works on Claude Code is untested | DEV-24 |
 | Should the setup be packaged as a plugin? | DEV-14 |
 | Linear's team settings, which are left for later | DEV-36 |
+| The decisions file becomes `docs/rulings.md`, and the two terms go into the vocabulary file among the setup skill's files | DEV-37 |
 | Does the builder's report have to say how each handbook topic was used? | Here |
 | Does the setup skill get the checking script? | Here |
 | Does the superpowers hook shrink or go? | Here |
@@ -296,10 +308,10 @@ These came from the evidence check, from the cold read, or were proposed to him.
 4. **Open: steps 4 and 5, DEV-20 and DEV-21.** The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context.
 5. **Open: step 7, DEV-23.** `handoff` and the wrap-up defer to the repo on adding to a pushed pull request.
 6. **Open: step 5, DEV-21.** The throwaway-copy method goes into both files the reviewers read.
-7. **Settled in part.** The revised rows of the tickets section.
+7. **Settled.** The revised rows of the tickets section.
    - Settled, by his rulings of 26 November: what In Review and Done mean, and that the agent makes every move.
    - Gone: the line on what to do when Linear is slow.
-   - Open: step 2, DEV-18. The sentence saying a ticket with no pull request is Done when what it asked for is recorded on it, and that a stream's parent ticket follows the `stream` skill.
+   - Confirmed, 26 November: the sentence saying a ticket with no pull request is Done when what it asked for is recorded on it, and that a stream's parent ticket follows the `stream` skill. His words: "OK, keep it."
 8. **Confirmed.** The master copy of the domain document is the setup skill's. His words, 25 November: "update the skill on the setup through the template, and we can update it here".
 9. **Settled in part.** Four defaults for the move of the formats.
    - Open: step 9, DEV-25. Drop the ADR "Status" line the grill skill adds, which the domain document forbids.

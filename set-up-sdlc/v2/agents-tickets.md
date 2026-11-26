@@ -2,12 +2,12 @@
 
 A library entry for version 2 of the setup. This file is a draft of wording. It is not a place where tickets are filed: tickets are filed in Linear.
 
-Kasey agreed the first form of the section on 25 November 2026. That form, word for word, is in a comment on DEV-18. The text below was revised on 26 November, and again later that day to match his rulings on the revised rows. It is put to him word for word, beside the form he agreed, before it goes into any repo (DEV-18). It is not yet in any repo.
+Kasey agreed the first form of the section on 25 November 2026. That form, word for word, is in a comment on DEV-18. The text below was revised on 26 November, and again later that day to match his rulings on the revised rows. He approved it on 26 November, and it went into Org Assist's `AGENTS.md` that day in pull request 22, with Org Assist's values in the slots (DEV-18).
 
 - **Goes in:** the repo's `AGENTS.md`, under "How work is done".
 - **Slots a repo fills in:** its Linear team and prefix, and what its nearest thing to production is. They are in angle brackets below, holding Org Assist's values.
 - **Why it lives there:** every agent and subagent has `AGENTS.md`, always. The `linear` skill is loaded by choice, so it cannot be the place that says who may change a ticket. `linear` keeps only how the tool works.
-- **What it replaces in `AGENTS.md`** (Org Assist's line numbers on 26 November): the short tickets paragraph (line 84), the "Decisions" house rule (line 19), and most of line 54, about a builder moving its tickets.
+- **What it replaces in `AGENTS.md`** (Org Assist's line numbers on 26 November): the short tickets paragraph (line 84), and most of line 54, about a builder moving its tickets. It was drafted to replace the "Decisions" house rule (line 19) as well. Kasey chose to keep that rule on 26 November, so in Org Assist the rule is in the house rules and in the table below.
 - **What it does not replace:** line 52, which tells the sender to name the handbook topics in every brief. Kasey ruled on 26 November that briefs go on naming them, as well as the ticket carrying them: "We purposefully did that so there's duplication."
 - **What it replaces elsewhere:** the "who" in the `linear` skill's status table, and that skill's rules on recording decisions and posting evidence; the copies in `stream`, `session-wrap-up`, `grill-with-docs`, `handoff`, `to-issues`, the reviewer files, `verify-frontend-change`, the builder definition and the code reviewer's definition.
 - **What stays in `linear`:** that tool's own conventions. Only a human sets the kickback labels and the priority. A ticket an agent creates goes into Backlog, labelled `ai-added` and assigned to the person the agent works for. Todo is set at pickup. A pull request names the ticket it closes, and the ticket carries the pull request's number.
@@ -18,7 +18,8 @@ Kasey agreed the first form of the section on 25 November 2026. That form, word 
   - **Who reads the ticket.** The builder, the ticket reviewer and the verifier. The bug hunter reads only the code. His ruling on the verifier, 26 November: "of course the verifier should be looking at the ... ticket."
   - **A row for a new ticket.** His ruling, 26 November: "Sub-agents never file tickets. They report back and the main agent does the editing." A builder still moves its own ticket to In Progress and records its decisions and test evidence on it; he confirmed that reading.
   - **A row for the review posted as a comment.** His ruling, 26 November: "If it's a PR, the main agent does it."
-  - **A sentence for a ticket that has no pull request, and for a stream's parent ticket.** He has not ruled on this one. It is put to him with the rest of the text.
+  - **A sentence for a ticket that has no pull request, and for a stream's parent ticket.** He kept it on 26 November: "OK, keep it."
+- **Two words.** "Decision" is the word for what goes on a ticket: a point in the work that the ticket does not settle. The file of his lasting rulings is to be renamed `docs/rulings.md` (DEV-37).
 
 ## The section
 
