@@ -2,7 +2,7 @@
 """Condense one Claude Code or Codex session, with its subagents, for a session wrap-up.
 
 What the human typed is kept in full, including messages typed while the agent was
-working. The agent's own text is truncated, each tool call becomes one line, tool
+working. The agent's own text is kept whole, each tool call becomes one line, tool
 errors are kept, and system reminders and skill dumps are dropped. Messages from
 other agents are labelled as such, so they are never mistaken for the human, and a
 compaction summary is reduced to one marker line for the same reason. The reports other
@@ -34,7 +34,6 @@ import os
 import re
 import sys
 
-ASSIST_MAX = 900
 AGENT_MSG_MAX = 600
 ERROR_MAX = 300
 HINT_MAX = 160
@@ -105,7 +104,7 @@ def add_user(turns, text, ts, human_label):
     if who.startswith("USER") or (human_label.startswith("USER") and is_report(text)):
         body = text
     else:
-        body = trunc(text, ASSIST_MAX if who == "PARENT" else AGENT_MSG_MAX)
+        body = text if who == "PARENT" else trunc(text, AGENT_MSG_MAX)
     turns.append((who, body, ts))
 
 
@@ -119,19 +118,6 @@ def withdraw(turns, key):
         if turns[i] and turns[i][0] not in OWN and norm(turns[i][1]) == key:
             turns[i] = None
             return
-
-
-def cut_assistant(turns, said, keep_final):
-    """Truncate the agent's own text. With keep_final, the last message stays whole."""
-    final = set()
-    if keep_final and said:
-        last_i, last_id = said[-1]  # Claude Code writes one record per block of a message
-        final = {i for i, mid in said if last_id and mid == last_id} | {last_i}
-    for i, _ in said:
-        if i not in final:
-            role, text, ts = turns[i]
-            turns[i] = (role, trunc(text, ASSIST_MAX), ts)
-    return [x for x in turns if x]
 
 
 def tool_hint(name, inp):
@@ -155,7 +141,6 @@ def parse_claude(path, human_label="USER"):
     turns, meta = [], new_meta()
     meta["id"] = os.path.basename(path)[:-len(".jsonl")]
     queued = []  # mid-turn messages, so the copy that is delivered later is not shown twice
-    said = []  # (index in turns, message id) of the agent's own text
     with open(path, errors="replace") as fh:
         for line in fh:
             try:
@@ -216,12 +201,11 @@ def parse_claude(path, human_label="USER"):
                     if not isinstance(b, dict):
                         continue
                     if b.get("type") == "text" and b.get("text", "").strip():
-                        said.append((len(turns), (o.get("message") or {}).get("id")))
                         turns.append(("CLAUDE", b["text"].strip(), ts))
                     elif b.get("type") == "tool_use":
                         name = b.get("name")
                         turns.append(("TOOL", f"{name}: {tool_hint(name, b.get('input', {}))}", ts))
-    return cut_assistant(turns, said, keep_final=True), meta
+    return [x for x in turns if x], meta
 
 
 def claude_subagents(path):
@@ -270,7 +254,7 @@ def codex_head(path):
 
 
 def parse_codex(path, human_label="USER"):
-    turns, meta, said = [], new_meta(), []
+    turns, meta = [], new_meta()
     with open(path, errors="replace") as fh:
         for line in fh:
             try:
@@ -299,7 +283,6 @@ def parse_codex(path, human_label="USER"):
                     if c:
                         add_user(turns, c, ts, human_label)
                 elif role == "assistant" and text.strip():
-                    said.append((len(turns), None))
                     turns.append(("CODEX", text.strip(), ts))
             elif pt == "agent_message":
                 text = " ".join(c.get("text", "") for c in p.get("content", [])
@@ -315,7 +298,7 @@ def parse_codex(path, human_label="USER"):
                              out[:300], re.I):
                     meta["errors"] += 1
                     turns.append(("TOOL-ERROR", trunc(oneline(out), ERROR_MAX), ts))
-    return cut_assistant(turns, said, keep_final=True), meta
+    return [x for x in turns if x], meta
 
 
 def codex_sessions():
