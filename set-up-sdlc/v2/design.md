@@ -1,12 +1,14 @@
 # Version 2 of the agent setup: the design
 
-Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. This is the one document that says what version 2 is.
+Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). This is the one document that says what version 2 is.
 
 It says what the setup should look like. It does not say what to do next: the list of work, and its tickets, come from comparing this with what exists today.
 
-"The setup" means the shared skills, the builder and reviewer definitions, the hooks, the Linear settings, and the files a repo gets: its `AGENTS.md` and its domain document (`docs/agents/domain.md`).
+"The setup" means the shared skills, the builder and reviewer definitions, the hooks, the Linear settings, and the files a repo gets: its `AGENTS.md` and its domain document (`docs/agents/domain.md`). The Linear settings are left for later, and nothing in this work changes them (see "Linear settings" in section 4).
 
-Where a point is marked **(not yet confirmed)**, Kasey has not said yes to it. Section 9 lists them all.
+Where a point is marked **(not yet confirmed)**, Kasey has not said yes to it. Section 9 lists them all, with the step of the work that puts each to him. Where a point is marked **(the agent's)**, it is the agent's own judgement and not his words. His words are quoted, with their date, where the wording matters.
+
+The handbook's files are called topics here, never chapters. That is his word for them, and the handbook's folder is named `topics`.
 
 ## 1. What version 2 is
 
@@ -20,7 +22,7 @@ One thing, in three parts.
 
 They are one thing because each depends on the one before. Once a skill stops stating a rule, it only works in a repo whose `AGENTS.md` states it. So the core is what the shared pieces rely on, and the setup skill is what guarantees a repo has the core.
 
-Org Assist is the first repo to get version 2, and the place it is proved. No other repo is in scope, and there is no backward compatibility to keep. The same skills are used in other repos. Those repos lose the rules that move, until they are set up again. Kasey accepts that.
+Org Assist is the first repo to get version 2, and the place it is proved. No other repo is in scope, and there is no backward compatibility to keep. The same skills are used in other repos. Those repos lose the rules that move, until they are set up again. Kasey, 26 November: "yes, that's fine."
 
 ## 2. The fact the design rests on
 
@@ -39,17 +41,17 @@ Each place reaches different readers.
 
 Most rules are about a link between two actors: the main agent and a builder, an agent and a ticket. A rule like that has to sit where both ends can read it. In version 1 it did not, so each end's file got its own copy, and the copies drifted. About 20 rules were each written in 4 to 12 places.
 
-So `AGENTS.md` is the centre. A skill keeps the steps of its own procedure, the manual for its own tool, and rules that are its own alone. It holds no copy of a core rule. Kasey is not a link of his own: each topic says where he comes in.
+So `AGENTS.md` is the centre. A skill keeps the steps of its own procedure, the manual for its own tool, and rules that are its own alone. It holds no copy of a core rule. Kasey is not a link of his own: each section below says where he comes in.
 
 ## 3. Part 1: the core
 
 ### The fixed sections of `AGENTS.md`
 
-These stay as written in every repo, because shared pieces rely on them. This is a first cut, to be confirmed when the example is marked up (see part 3).
+These stay as written in every repo, because shared pieces rely on them. The house rules are the exception: they are a standard set, not fixed text (see the first point under the table). The table is a first cut **(the agent's)**, to be confirmed section by section when the demo is written (see part 3).
 
 | Section | What it holds | What relies on it |
 | --- | --- | --- |
-| House rules | The rows on models for subagents, when reviews are asked for, fix rounds, no credit to an AI, other sessions, and how this file changes | `stream`, `review-code-change`, `handoff`, the builder |
+| House rules | A standard set. Shared pieces rely on six of its rows: models for subagents, when reviews are asked for, fix rounds, no credit to an AI, other sessions, and how this file changes | `stream`, `review-code-change`, `handoff`, the builder |
 | Skills | Which skill to load at which moment | Every skill: it is the one place that routes an agent to a skill |
 | Subagents | Who is sent, what each works from, that none sends another or writes a context file | The builder and reviewer definitions, `review-code-change`, `verify-frontend-change` |
 | Context files | The list of files, and "ask the human first" | Every subagent, because subagents do not get the domain document |
@@ -57,42 +59,49 @@ These stay as written in every repo, because shared pieces rely on them. This is
 | Worktrees | Where building happens and how a branch is named | The three guard hooks, the builder, `stream` |
 | Deciding what to build, and Building | The two routes, step by step | `grill-with-docs`, `to-prd`, `to-issues`, `review-code-change`, `verify-frontend-change`, `linear`, `stream` |
 
-- Which other texts are fixed is not settled **(not yet confirmed)**. In version 1 Kasey ruled these fixed in every repo: every house rule, naming and layout among them; the opening paragraph of the Scheduled runs section; and the line under the stack table saying the table is the whole list. On 26 November he said the house rules "can have some changes and additions". Each is marked fixed or not, with him, when the example is marked up.
-- A fixed section may hold a few slots for the repo's own values: its Linear team, its check command, where a ticket is proved. The example marks each slot.
+- **The house rules are a standard set, not fixed text.** Kasey, 26 November: "house rules are not strictly rules that apply globally across all repos, we just call them house rules, and there'll be a standard template set that can be added to." The set comes with the demo, and a repo can add to it.
+- **Still to ask him, at the setup skill's step (not yet confirmed):**
+  - May a repo also change a row of the standard set, or only add to it? Earlier on 26 November he said the house rules "can have some changes and additions". If a repo may change a row that a skill relies on, say what happens to that skill.
+  - Do two other texts stay the same in every repo? They are the opening paragraph of the Scheduled runs section, and the line under the stack table saying the table is the whole list. The closed tickets say he ruled them fixed in version 1. That could not be checked against his words, and he did not mention them on 26 November.
+- A section may hold a few slots for the repo's own values: its Linear team, its check command, its nearest thing to production. The demo marks each slot.
 
-Two pieces have agreed text that is not yet in any repo:
+Two pieces have drafted text that is not yet in any repo. Kasey agreed the first form of each on 25 November. Each is put to him again, word for word, at the step where it lands:
 
-- **The tickets section.** The exact text is in `agents-tickets.md` in this folder.
-- **The builder's lines on briefs and tickets.** The exact text is in `builder-ticket-lines.md` in this folder. They go in the builder definition.
+- **The tickets section.** The text is in `agents-tickets.md` in this folder. That file is a draft of wording, not a place where tickets are filed.
+- **The builder's lines on briefs and tickets.** The text is in `builder-ticket-lines.md` in this folder. They go in the builder definition.
 
-Four lines of Org Assist's `AGENTS.md` change to match them (line numbers on 26 November):
+What happens to four lines of Org Assist's `AGENTS.md` (line numbers on 26 November):
 
-- Lines 47 and 48, the builder's and the ticket reviewer's rows in the Subagents table. The handbook chapters come from the ticket, not from the brief.
-- Line 52, which tells the sender to name the chapters in every brief. The tickets section replaces it.
-- Line 54. Its sentences on a builder moving its tickets go, because the tickets section covers them. Its clause on an ADR change "carried in its brief" changes to "on its ticket or plan" **(not yet confirmed)**.
+- **Lines 47 and 48 stay.** They are the builder's and the ticket reviewer's rows in the Subagents table, and each says the handbook topics are the ones named in its brief. Each may name the ticket's `Standards:` line beside that.
+- **Line 52 stays.** It tells the sender to name the handbook topics in every brief. Kasey, 26 November, on briefs naming them as well as the ticket carrying them: "We purposefully did that so there's duplication."
+- **Line 54 changes.** Its sentences on a builder moving its tickets go, because the tickets section covers them. Its clause on an ADR change "carried in its brief" becomes "on its ticket or plan". His words, 25 November: "apart from ADRs when they've been previously approved by a plan".
+- In lines 47, 48 and 52, the word "chapters" becomes "topics" (DEV-34).
 
 ### What the tickets section settles
 
 - **Who does what.** The main agent starts or cancels a ticket only on Kasey's say. Whoever builds moves it to In Progress. A decision, a change of scope or a blocker is recorded by whoever meets it, when it happens. A reviewer or a verifier changes nothing on a ticket.
-- **Evidence.** The builder posts its own test evidence. The main agent posts the final proof.
-- **What the statuses mean.**
-  - In Progress: everything up to the merge, including local testing, the reviews and the pull request.
-  - In Review: merged, and waiting to be proved in the most production-like environment the repo has.
-  - Done: proved there.
-- **What moves a ticket.** Linear moves it to In Review at the merge, by a team setting. The agent marks it Done after the proof. Later, a deploy pipeline can mark it Done.
-- **A ticket with no pull request**, such as a spike, is Done when what it asked for is recorded on it. A stream's parent ticket follows the `stream` skill **(not yet confirmed)**.
-- **The ticket is the specification.** The builder, and the reviewer who checks the work against the ticket, read its description, its comments and the handbook chapters on its `Standards:` line. The bug hunter reads only the code, and the verifier chooses its own chapters. A change of plan goes on the ticket, not into a brief.
+- **Who files a ticket.** The main agent, and one from a review finding only on Kasey's yes. A subagent never files one. Kasey, 26 November: "Sub-agents never file tickets. They report back and the main agent does the editing." That is about creating tickets and acting on review findings. A builder still moves its own ticket to In Progress and records its decisions and test evidence on it; he confirmed that reading.
+- **Evidence.** The builder posts its own test evidence. The main agent posts the review as a comment, and the final proof. On the review, 26 November: "If it's a PR, the main agent does it."
+- **What the statuses mean.** Kasey, 26 November: "in review, happens when we are deployed to the nearest thing to production, and then only once it's tested there does it go to done."
+  - In Progress: everything before that, including local testing, the reviews and the pull request.
+  - In Review: deployed to the nearest thing to production the repo has, and waiting to be tested there.
+  - Done: tested there.
+  - In Org Assist the nearest thing to production is the developer's machine for now, so In Review starts when the pull request merges.
+- **What moves a ticket.** The agent, every time. Kasey, 26 November: "we don't rely on linear for status moving, necessarily, and we put the instructions there for the agent anyway, so it's belt and braces." Linear, or later a deploy pipeline, making the same move by itself is a backup, and is left for later (see "Linear settings").
+- **A ticket with no pull request**, such as a spike, is Done when what it asked for is recorded on it. A stream's parent ticket follows the `stream` skill **(not yet confirmed)**. This sentence is put to him with the section's text.
+- **The ticket is the specification.** The builder, and the reviewer who checks the work against the ticket, read its description, its comments and the handbook topics on its `Standards:` line. The verifier reads the ticket too. Kasey, 26 November: "of course the verifier should be looking at the ... ticket." Which handbook topics the verifier reads is left to it. The bug hunter reads only the code. A change of plan goes on the ticket, not into a brief.
 
 ### Briefs
 
 - There is no general section on how to brief, and nothing about one-off subagents.
-- A brief only points: which tickets, which worktree and branch, the order, where to stop, and what Kasey has authorised. It may also name handbook chapters.
+- A brief points: which tickets, which worktree and branch, the order, where to stop, and what Kasey has authorised. What to build comes from the ticket.
+- A brief to a builder or a ticket reviewer also names the handbook topics to read. They are on the ticket's `Standards:` line as well. Kasey, 26 November: "We purposefully did that so there's duplication." `AGENTS.md` keeps its one line telling the sender to name them.
 - Each review skill goes on saying what its own brief carries: `review-code-change` for the two code reviews, `verify-frontend-change` for the verifier.
 
 ### Reviews
 
 - Outside a stream, the main agent asks Kasey which reviews to send before sending any.
-- In a stream, he is asked once, when the stream is planned, and the answer covers every lane. After that, reviews start without asking.
+- In a stream, he is asked once, when the stream is planned, and the answer covers every lane. After that, reviews start without asking. He confirmed this on 26 November: "Ask once."
 - Org Assist's `AGENTS.md` already says both, so nothing changes there. The `stream` skill keeps its own sentence that reviews start without asking.
 
 ### The domain document
@@ -100,13 +109,13 @@ Four lines of Org Assist's `AGENTS.md` change to match them (line numbers on 26 
 - It is fixed whole.
 - It is the home for the rules about who may write a context file, and for the formats of their entries. `AGENTS.md` keeps a short block of its own on this, for subagents, and `prototype` keeps a stricter rule of its own.
 - Nothing in a context file changes without Kasey's yes to that specific change. The one exception is an ADR change whose exact wording is on a ticket or plan he approved.
-- **The master copy** is the one in the setup skill's folder. A repo's copy is kept identical to it, and a change is made to both in the same piece of work **(not yet confirmed)**.
+- **The master copy** is the setup skill's. A repo's copy is kept identical to it, and a change is made to both in the same piece of work. His words, 25 November: "update the skill on the setup through the template, and we can update it here". The rebuilt skill's copy is made in the `v2` folder, with the rest of the rebuilt skill (see part 3).
 
 ### What a repo sets for itself
 
 - Its Linear team and ticket prefix.
 - Its full local check, and what a new worktree needs before work starts.
-- Its environments, and so what proves a ticket and what marks it Done. Some repos will have a production deploy that a person triggers by hand.
+- Its environments, and so which of them is the nearest thing to production: where a ticket waits In Review and is tested before it is Done. Some repos will have a production deploy that a person triggers by hand.
 - Its stack, where its code goes, its tests and gates, and its scheduled runs.
 
 ## 4. Part 2: the shared pieces
@@ -117,19 +126,23 @@ Four lines of Org Assist's `AGENTS.md` change to match them (line numbers on 26 
 | --- | --- |
 | `linear` | The tool's manual. It no longer says who may change a ticket, and its meanings for In Progress, In Review and Done change to the ones above. It keeps Linear's own conventions: the labels and priority only a human sets, how a ticket an agent creates is labelled, projects. Its recipe for adding a label uses the tool's add and remove options |
 | `stream` | Left as it is for now, with its sentence that reviews start without asking |
-| `review-code-change` | Keeps what a code-review brief carries and what happens to a finding. The ticket reviewer takes its handbook chapters from the ticket. The method for breaking code in a throwaway copy leaves the coordinator's file and goes into the two files the reviewers read **(not yet confirmed)** |
-| `verify-frontend-change` | Keeps what the verifier's brief carries. The verifier posts nothing on a ticket; it hands its evidence to the main agent |
-| `session-wrap-up` | Proposes edits to other skills only when asked. Keeps its own procedure for decisions and pitfalls |
+| `review-code-change` | Keeps what a code-review brief carries and what happens to a finding: fixed, dropped by the agent as trivial, or settled by Kasey. The ticket reviewer reads the handbook topics on the ticket's `Standards:` line as well as those its brief names, and the coordinator's lines telling the sender to name them stay. The method for breaking code in a throwaway copy leaves the coordinator's file and goes into the two files the reviewers read **(not yet confirmed)** |
+| `verify-frontend-change` | Keeps what the verifier's brief carries. The verifier reads the ticket, its description and its comments. It posts nothing on a ticket; it hands its evidence to the main agent |
+| `session-wrap-up` | Proposes edits to other skills only when asked. Keeps its own procedure for decisions and pitfalls, and its two rules for when it is offered: once `to-issues` has published a plan's tickets, and never after a grill alone |
 | `grill-with-docs` | Keeps its procedure. The shapes of a vocabulary entry and of an ADR file move into the domain document |
 | `improve-codebase-architecture`, `prototype`, `to-issues`, `to-prd`, `handoff` | Each keeps its own procedure and loses its copies of core rules. `prototype` keeps its own stricter rule: it changes no document in the repo |
-| `dev-standards-handbook`, `superpower-test-driven-development`, `superpower-verification-before-completion`, `diagnose`, `mailbox-agents` | Still relied on, and unchanged by this design. Trimming the two superpowers skills is an open leftover |
+| `dev-standards-handbook`, `superpower-test-driven-development`, `superpower-verification-before-completion`, `diagnose`, `mailbox-agents` | Still relied on, and unchanged by this design, except that the handbook says "topics" throughout and never "chapters" (DEV-34). Trimming the two superpowers skills is an open leftover |
 | `codex-dispatch` | Not part of this work. Another session has Codex |
 
 Two skills tell an agent to add to a pull request that is already pushed: `handoff` and the wrap-up. A repo's rules may forbid that, so both defer to the repo **(not yet confirmed)**.
 
+The last copies of the git and worktree rules come out of the skills (DEV-33). Kasey, 25 November: "Git stuff can go in Agents. It sort of already is, isn't it? We can just strip it out of other stuff."
+
+Agents do not edit a skill unless he has asked for that edit. Kasey, 26 November: "agents are not editing skills. It'll be something I explicitly asked for."
+
 ### Agent definitions
 
-- **The builder.** Holds only what is special to a builder, and loses what `AGENTS.md` already gives it. It keeps its rules on when to stop, and on committing only with Kasey's authorisation. Its list of context files to read stays until subagents are given the context some other way **(not yet confirmed)**.
+- **The builder.** Holds only what is special to a builder, and loses what `AGENTS.md` already gives it. It takes its work from the ticket, and its handbook topics from the ticket and from the brief. It keeps its rules on when to stop, and on committing only with Kasey's authorisation. Its list of context files to read stays until subagents are given the context some other way **(not yet confirmed)**.
 - **The code reviewer.** Short already. One of its lines partly repeats `AGENTS.md`; that part goes, and the rest of the line stays.
 
 ### The hooks the setup relies on
@@ -151,37 +164,57 @@ The hooks are part of the setup. They are why the text can be short.
 
 ### Linear settings
 
-- For the repo's Linear team: a pull request opening sets In Progress, and a merge sets In Review. Nothing sets In Review before the merge.
-- The agent changes these through Linear's API (application programming interface). Kasey does nothing by hand in the dashboard.
+**Left for later.** Kasey, 26 November: "we can do linear later, that's a repo-specific thing. We're just worrying about the skills now." Nothing in this work changes a Linear setting, and no rule relies on one: the agent makes every status move. What is known is kept on DEV-36, for when he picks it up.
+
+- **What was planned**, and is not being done now: for the repo's Linear team, a pull request opening sets In Progress, and a merge sets In Review. Nothing sets In Review before the merge. He has not ruled on it.
+- When it is done, the agent does it through Linear's API (application programming interface). Kasey does nothing by hand in the dashboard.
 - **How it is today on the OrgAssist team.** Its rules are: a pull request opening sets In Progress, a review request sets In Review, and a merge sets nothing. On its last two finished tickets, every status change was made by an agent, including Done about 95 seconds after each merge. Linear moved nothing by itself.
 - **What has been tried.** Reading a team's rules through the API works, and the calls to create, change and delete a rule exist. No write has been tried. Before relying on it, confirm that Linear's link to GitHub acts on that team at all.
-- The setting changes at the same moment the new rule lands in `AGENTS.md`, because other sessions work on that team under the old rule **(not yet confirmed)**.
 
 ## 5. Part 3: the setup skill
 
 **What went wrong in version 1.** Putting the reproducible parts in a template was fine. The trouble was the parts that have to flex: agents wrote long instructions for how to handle them, and the skill became too rigid to use.
 
-**Version 2 is led by an example.**
+**Version 2 is led by an example.** Kasey calls it a demo. 26 November: "I think it will be a demo. And in the demo, it will have guidance on the sections, minimally, whether they're to be edited and whatnot. And then there can just be a single skill with the guidance on how the agent behaves."
 
-- The skill holds one example `AGENTS.md`, taken from Org Assist's once the core has settled there. It tells the agent to talk the user through it.
-- Each fixed section of the example carries one line naming what relies on it. That is how the agent knows what it must not break. Those lines are in the example only, not in a repo's own file.
-- Everything unmarked is that repo's own choice. Kasey expects to copy Org Assist closely in a new repo. The freedom matters most when the setup goes into a repo that already exists.
-- The skill lists what must exist at the end, and gives no steps for the conversation. The list includes the hooks above and what they need, the domain document, the context files, and the Linear team settings.
-- The skill keeps the master copy of the domain document. The old template, the old example and their guides are thrown away. What happens to the skill's other files is decided when it is rewritten.
-- This part is built last.
+**The files the skill holds.** He ruled these on 26 November:
 
-**Rulings from the first setup that the rewrite carries.** Kasey made these while version 1 was used on Org Assist. They live only in the old skill's files, so the rewrite must take them across by name:
+- **A demo `AGENTS.md`**, taken from Org Assist's once the core has settled there.
+  - Every section carries a short note saying whether it is to be edited. That means every section, not only the ones shared pieces rely on.
+  - Where a shared piece relies on a section, the note names it. That is how the agent knows what it must not loosen.
+  - The notes are in the demo only, not in a repo's own file.
+  - What is still useful in the old section guide goes into these notes. The guide itself is not carried: he said it "was full of instructions, so we don't want that".
+- **One skill file**, holding how the agent behaves during a setup. It tells the agent to talk the user through the demo, and gives no steps for the conversation.
+- **The domain document**, as a file of its own. This is the master copy.
+- **A placeholder file for each context file**, which a setup copies into the repo. "That's going to have a little placeholder file. Why not? That it just copies. Do the same for all the Context files."
+  - A placeholder holds no instructions, because the domain document says how each file is handled.
+  - The script that writes these files today goes **(the agent's)**.
+  - Whether a placeholder keeps a title and one line pointing at the domain document, or is empty, is not ruled **(not yet confirmed)**.
 
-- The skill may be run again on a repo. A second run finds what brought the user back, asks nothing already settled, and changes only that part.
+**Where it is built.** In the `v2` folder. "We'll use the v2 folder for now, and when we're ready, we'll archive the old stuff and move v2 to the proper place." The working papers in that folder (this design, the evidence file, the two drafted texts and the scripts) are not part of the skill and do not move with it **(the agent's)**.
+
+**The old files are reference only.** "I genuinely think the old stuff can largely be thrown away and used as reference, or any instructions from the old files can definitely be lost." They are left alone until the setup skill's own step, which comes after the other tickets. He raised that himself: "Perhaps if we do all the tickets, we can then think about the old files." Of the old pipeline guide he said: "we might reference and bring back into line, but I think a good agents file already contains that information".
+
+**He expects to copy Org Assist closely in a new repo.** 26 November: "I'm the one who's most likely going to use this, and I'll probably copy it pretty hard." The freedom matters most when the setup goes into a repo that already exists.
+
+**Three things are rules.** Kasey, 26 November: "The other stuff should be rules."
+
+- The skill may be run again on a repo. A second run finds what brought the user back, asks nothing already settled, and changes only that part. "That's fine, because it's flexible, it shouldn't cause issues."
 - Never take a fact, a setting, wording or a choice from another repo unless Kasey says so.
 - Never drop or loosen a rule the setup states without his yes.
-- A setup ends with a ticket recording the sitting, then the first epics are agreed and the setup's own tickets filed under them.
-- A setup ends with the repo's commit hook, CI and merge rules built and proved, before any product code.
-- The rules that hold across the code get their own heading, "Rules across the code".
 
-DEV-27 lists these and the smaller ones with them.
+**Everything else the skill says is a recommendation.** Kasey, 26 November: "This should be a recommendation, as everything is." The skill may suggest each of these, and requires none of them:
 
-**Not yet decided:** a small script that checks, after a setup, that the fixed sections are intact and the hooks and settings are in place. Nor is it decided how a later change to a fixed section reaches a repo that is already set up.
+- How a setup ends: with the repo's commit hook, CI and merge rules built and proved before any product code, then a ticket recording the sitting, the first epics agreed, and the setup's own tickets filed under them.
+- Four rules for changing a repo's checks: design first, then change one thing at a time; no check is switched off, loosened or moved without his explicit yes; the old check stays on until the new one passes; whoever pushes owns what breaks. They do not become fixed text in every repo. "We don't have rules, really."
+- A heading of their own, "Rules across the code", for the rules that hold across the code. The closed tickets say he ruled yes to this heading on 24 November. That could not be checked against his words.
+- Reading the handbook topics a choice touches before proposing it.
+
+**What must exist at the end.** The skill lists it: the repo's `AGENTS.md`, the domain document identical to the master, the context files, and the hooks above with what they need in the repo. The Linear team settings are not on the list for now. Nothing that is a recommendation goes on it.
+
+DEV-27 holds these and the smaller points carried from the first version.
+
+**Not yet decided:** a small script that checks, after a setup, that the sections shared pieces rely on are intact and the hooks are in place. Nor is it decided how a later change to one of those sections reaches a repo that is already set up.
 
 ## 6. How the work lands
 
@@ -193,30 +226,41 @@ DEV-27 lists these and the smaller ones with them.
 | The skills | A git repo of their own, on Kasey's personal GitHub account | Edited in place. Committed and pushed only when Kasey says, with that account |
 | The hooks | A git repo of their own, on the same account | The same. Its tests run first |
 | The builder and reviewer definitions | A folder that is in no git repo | Edited in place, with a dated backup beside the file. Giving them a home with history is DEV-7 |
-| Linear team settings | Linear | Through the API, by the agent |
+| Linear team settings | Linear | Left for later. When it is done: through the API, by the agent |
 
-The work is tracked in the Linear Dev team, under the SDLC project. Org Assist's own rule, that a change to agent tooling needs no ticket, is about its product tickets and does not change.
+The work is tracked in the Linear Dev team, under the SDLC project, as stream DEV-35. Org Assist's own rule, that a change to agent tooling needs no ticket, is about its product tickets and does not change.
 
 ### The order
 
+The order is the agent's to choose. Kasey, 26 November: "Yes, you choose." The steps, one ticket to a step, are on the stream ticket, DEV-35. The reasoning behind them **(the agent's)**:
+
 - **The core lands first.** A rule is added to `AGENTS.md`, and merged, before it is taken out of a shared piece. The skills are one folder used by every session, so an edit there takes effect at once.
 - **The other sessions in the repo are told when it merges.** A session keeps the `AGENTS.md` it started with until it restarts or compacts.
-- **Then the shared pieces**, the context files last. Within the context files, the formats move into the domain document before the grill skill is trimmed **(not yet confirmed)**.
-- **The setup skill last**, once the core has settled.
+- **Then the shared pieces**, the two pieces about context after the rest. On 25 November he said of the context work "We can do last". It is not clear which of the two he meant, and both come late. Within the context files, the formats move into the domain document before the grill skill is trimmed **(not yet confirmed)**.
+- **The setup skill after those**, once the core has settled, and the leftovers at the very end.
+
+### How the work is run
+
+As a stream, with Kasey in the loop. 26 November: "we're going to go one step at a time, and I'm going to be presented with an overview of what's going to go on, so I can approve and answer the questions ... we could actually make it a stream, but with me in the loop, and therefore stop to review each time. We might not kick off sub-agents, but yeah, we'll use a stream."
+
+- One ticket at a time. Before each, an overview he approves. After each, a stop for his review.
+- No subagents unless he says so, the reviews included.
+- The questions still open are put to him with the step they belong to, not all at once. 26 November: "the other stuff can be asked when these tickets come in".
 
 ## 7. Ruled out
 
 Do not bring these back.
 
 - A general list of everything that needs Kasey's yes.
-- A section of `AGENTS.md` on what a brief holds.
+- A section of `AGENTS.md` on what a brief holds. One line stays: the sender names the handbook topics in every brief.
 - A line telling a builder what to do when a brief and a ticket disagree. A sample of every Org Assist session found no case.
-- A rule for editing skills, in the `write-a-skill` skill.
 - Changing the model of the wrap-up skill's transcript reader, the naming rule in Kasey's global instructions, or the model that does research on Codex.
 - Recording any of this in Org Assist's own context files.
 - A wrapper that passes the context files when a session is launched. Kasey's sessions run for weeks.
 
-Kasey's global instructions are outside this work. Where they differ from a repo's `AGENTS.md`, treat `AGENTS.md` as right. That is guidance for whoever does this work; no file needs a line saying it.
+**Set aside, and never put to him:** a rule for how skills may be edited, in the `write-a-skill` skill. He asked for it to be explained when its turn came (25 November: "when we get to it, you need to explain it to me"), and it never was. His own ruling of 26 November covers the ground: "agents are not editing skills. It'll be something I explicitly asked for."
+
+Kasey's global instructions are outside this work. Where they differ from a repo's `AGENTS.md`, treat `AGENTS.md` as right. That is guidance for whoever does this work; no file needs a line saying it. It is the agent's reading of his rulings, and he has not been asked **(not yet confirmed)**.
 
 ## 8. Still open
 
@@ -224,51 +268,60 @@ Each of these stands alone and does not hold up the rest.
 
 | Question | Where it is held |
 | --- | --- |
-| Do agents read the handbook chapters their work touches, and what about work with no ticket? | DEV-15 |
+| Do agents read the handbook topics their work touches, and what about work with no ticket? He asked for "more experimentation" on this | DEV-15 |
 | Linear shows a new comment or status a minute or two late. How do agents cope? | DEV-17 |
 | Subagents are to get the domain document and the trimmed context by a hook. Whether that works on Claude Code is untested | DEV-24 |
 | Should the setup be packaged as a plugin? | DEV-14 |
-| Does the builder's report have to say how each handbook chapter was used? | Here |
+| Linear's team settings, which are left for later | DEV-36 |
+| Does the builder's report have to say how each handbook topic was used? | Here |
 | Does the setup skill get the checking script? | Here |
 | Does the superpowers hook shrink or go? | Here |
 | The `stream` skill's small repeats | Here; to look at last |
 | Links from one skill to another. A review counted 63, most of them not needed | Here |
 | `AGENTS.md` repeats itself in three places, and copies the domain document's table of files | Here; for when the example is made |
-| A decision made in a grill has no home until tickets exist | Here |
 | Splitting `linear` into a short file and a reference file; the smaller trims; three stale lines in skills | Here |
 | The handbook's router lets a sent agent send another when its brief allows. `AGENTS.md` says none does | Here |
 
+**Answered, and no longer open:** where a decision made in a grill goes before tickets exist. Kasey, 25 November: "We can run wrap-up at the end of creating the tickets, can't we?" The wrap-up skill is offered once `to-issues` has published the tickets, and picks such a decision up then. It is never offered after a grill alone.
+
 Each change to Org Assist's `AGENTS.md` or domain document needs Kasey's yes to the exact text, and lands by pull request.
 
-## 9. In this design but not yet confirmed by Kasey
+## 9. Points raised without Kasey's yes, and where each stands
 
-These came from the evidence check, from the cold read, or were proposed to him. He has not said yes to each one.
+These came from the evidence check, from the cold read, or were proposed to him. The numbers are the ones this list had when it was first written, because DEV-28 and DEV-30 refer to them. A point still open names the step of stream DEV-35 that puts it to him.
 
-1. The Linear team setting changes at the same moment as the rule in `AGENTS.md`, not before.
-2. An ADR change's wording reaches a builder on the ticket or plan, not in the brief.
-3. The formats move into the domain document before the grill skill is trimmed.
-4. The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context.
-5. `handoff` and the wrap-up defer to the repo on adding to a pushed pull request.
-6. The throwaway-copy method goes into both files the reviewers read.
-7. The revised rows of the tickets section: In Review set by Linear at the merge; a ticket with no pull request; what to do when Linear is slow.
-8. The master copy of the domain document is the setup skill's.
-9. Four defaults for the move of the formats:
-   - drop the ADR "Status" line the grill skill adds, which the domain document forbids;
-   - drop the vocabulary's "Flagged ambiguities" section, which the domain document does not allow;
-   - leave the layout for a repo with several contexts as it is, since no repo in scope has several;
-   - leave `prototype` keeping its notes in a file inside the prototype's own folder.
+1. **No longer arises.** That the Linear team setting changes at the same moment as the rule in `AGENTS.md`. Linear is left for later.
+2. **Confirmed.** An ADR change's wording reaches a builder on the ticket or plan, not in the brief. His words, 25 November: "apart from ADRs when they've been previously approved by a plan".
+3. **Open: step 9, DEV-25.** The formats move into the domain document before the grill skill is trimmed.
+4. **Open: steps 4 and 5, DEV-20 and DEV-21.** The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context.
+5. **Open: step 7, DEV-23.** `handoff` and the wrap-up defer to the repo on adding to a pushed pull request.
+6. **Open: step 5, DEV-21.** The throwaway-copy method goes into both files the reviewers read.
+7. **Settled in part.** The revised rows of the tickets section.
+   - Settled, by his rulings of 26 November: what In Review and Done mean, and that the agent makes every move.
+   - Gone: the line on what to do when Linear is slow.
+   - Open: step 2, DEV-18. The sentence saying a ticket with no pull request is Done when what it asked for is recorded on it, and that a stream's parent ticket follows the `stream` skill.
+8. **Confirmed.** The master copy of the domain document is the setup skill's. His words, 25 November: "update the skill on the setup through the template, and we can update it here".
+9. **Settled in part.** Four defaults for the move of the formats.
+   - Open: step 9, DEV-25. Drop the ADR "Status" line the grill skill adds, which the domain document forbids.
+   - Open: step 9, DEV-25. Drop the vocabulary's "Flagged ambiguities" section, which the domain document does not allow.
+   - Open: step 9, DEV-25. Leave the layout for a repo with several contexts as it is, since no repo in scope has several.
+   - Confirmed. `prototype` keeps its notes in a file inside the prototype's own folder. His words, 25 November: "it can record to a file of it once, just not my [...] repo files".
 
-10. Which texts beyond the listed sections are fixed in every repo. See the note under the table of fixed sections: version 1's rulings and his remark of 26 November point different ways.
-11. Whether four rules for changing a repo's checks become fixed text in every repo. They are: design first, then change one thing at a time; no check is switched off, loosened or moved without his explicit yes; the old check stays on until the new one passes; whoever pushes owns what breaks. Today they are only in the old setup skill, which a working agent never reads.
+10. **Settled in part.** Which texts are the same in every repo.
+    - Answered, 26 November: the house rules are a standard set that a repo can add to.
+    - Open: step 11, DEV-27. Whether a repo may also change a row of that set, and whether two texts from version 1 stay fixed. See the points under the table of fixed sections.
+11. **Answered: no.** The four rules for changing a repo's checks do not become fixed text in every repo. They are recommendations (see part 3). His words, 26 November: "We don't have rules, really."
+12. **Open: step 11, DEV-27.** Whether a placeholder for a context file keeps a title and one line pointing at the domain document, or is empty. Added on 26 November.
+13. **Open: when DEV-28 is closed, at the end of the stream.** That where his global instructions differ from a repo's `AGENTS.md`, `AGENTS.md` is treated as right, for this work only (see section 7). Added on 26 November.
 
-The ticket reviewer taking its handbook chapters from the ticket was ruled in outline on 26 November. Its exact lines are confirmed when they land.
+The drafted texts are put to him word for word when they land: the tickets section at step 2, the builder's lines at step 4, and the ticket reviewer's line at step 5. That the ticket reviewer reads the handbook topics on the ticket's `Standards:` line was ruled in outline on 26 November.
 
 ## 10. What was measured
 
 - **Who has `AGENTS.md`.** Every subagent in 77 Org Assist transcripts had it. None had the hook's text.
-- **Briefs.** 1 of 15 builder briefs named a handbook chapter. 9 of 15 restated rules the builder already had.
-- **Handbook chapters, tested 26 November.** Six Opus builders built one small ticket whose `Standards:` line named two chapters, under three wordings. All six read both chapters whole before writing code. Only the strict wording produced reports saying how each chapter was used.
-- **Handbook chapters, in real builds.** Where a ticket carried a `Standards:` line (ORG-3 and ORG-4), the builders read every chapter on it whole, though no brief named any. The builders that read none had no ticket.
+- **Briefs.** 1 of 15 builder briefs named a handbook topic. 9 of 15 restated rules the builder already had.
+- **Handbook topics, tested 26 November.** Six Opus builders built one small ticket whose `Standards:` line named two topics, under three wordings. All six read both topics whole before writing code. Only the strict wording produced reports saying how each topic was used.
+- **Handbook topics, in real builds.** Where a ticket carried a `Standards:` line (ORG-3 and ORG-4), the builders read every topic on it whole, though no brief named any. The builders that read none had no ticket.
 - **Linear's delay, 26 November.** A new comment was missing from six reads made 34 to 56 seconds after it was posted. A status change read as unchanged for between one and two minutes, and the tool's own reply showed the old status.
 - **Linear on the OrgAssist team, 26 November.** See "Linear settings" above.
 - **The evidence check, 25 November.** Three subagents checked 100 or so claims about where each rule is written. 91 held, and the rest were corrected.
@@ -279,11 +332,18 @@ The ticket reviewer taking its handbook chapters from the ticket was ruled in ou
 - Explain a thing in plain words, with its background, before asking him to rule on it.
 - Show him the exact words of any change to a context file, and wait for his yes.
 - Leave Codex and the `codex-dispatch` skill to the session that has them.
+- Edit no skill unless he has asked for that edit.
+- Before each step of the stream, give him an overview in the same shape every time: a little history, why it matters, what will be done in broad strokes, the files that change, the questions for him, and what he is shown afterwards. After the step, stop and show him what changed.
+- Use a table only where every row fits its columns. Never number two lists from 1 in the same message: he answers by number.
+- Use no shorthand he has not been given, such as a correction's letter and number. Say "topics" for the handbook's files, never "chapters".
 
 ## 12. Where the rest is
 
-- The evidence, with file names and line numbers: `evidence.md` in this folder. It says where each rule is written today, and it is what the removal work is done from. Its line numbers were read on 25 November and will drift. It was written around five topics and an earlier numbering of "links", and it records two things this document has since corrected: what a merge does on the OrgAssist team, and that the chapters reach a builder through the brief. Where the two differ, this document is right.
+- The evidence, with file names and line numbers: `evidence.md` in this folder. It says where each rule is written today, and it is what the removal work is done from. Its line numbers were read on 25 November and will drift. It was written around five subjects and an earlier numbering of "links", and it has not been corrected since. Three things in it are out of date. It says a pull request's closing word moves a ticket to Done at the merge, which is not so on the OrgAssist team. It treats line 52 of `AGENTS.md` as a line that would change, and Kasey has since ruled that it stays. And it says "chapters" for the handbook's topics. Where the two differ, this document is right.
 - The review this started from: attached to DEV-11, which is closed.
 - What a sweep of the four closed tickets found, and where each thing was put: DEV-29.
-- The exact agreed texts: `agents-tickets.md` and `builder-ticket-lines.md` in this folder.
+- The two drafted texts: `agents-tickets.md` and `builder-ticket-lines.md` in this folder.
+- The steps of the work, in order: the stream ticket, DEV-35.
+- What was checked against Kasey's own words, and his rulings of 26 November in his words: DEV-30 and its comments.
+- The tickets section as he agreed it on 25 November, word for word: a comment on DEV-18.
 - This document replaces a requirements document written on 25 November, and a decisions file that was in this folder.
