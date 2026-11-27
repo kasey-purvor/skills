@@ -60,6 +60,7 @@ Everything below is a suggestion. Offer what fits the repo, and leave the rest.
 
 **How a setup ends**
 
+- The setup's own files land as any document change will once the repo has a `main` to branch from: in a worktree under `.claude/worktrees/`, then a pull request. In a repo with no commits yet they are the first commit on `main`, made before `.claude/worktrees/` exists. Once that folder is there, the write guard refuses every edit and commit in the main folder.
 - The checks the new file describes are built and proved before any product code is written: the commit hook, CI and the rules that protect `main`. Each is proved once, by something it must refuse.
 - The hooks are proved from the repo: an edit in the main folder is refused, and a new session is shown the domain document.
 - A `README.md`, if the repo has none, once there is something to run.
