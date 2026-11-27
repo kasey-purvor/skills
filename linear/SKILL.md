@@ -136,6 +136,8 @@ One sentence: what user-visible behavior changes and why.
 ## Verification
 How to prove it works. Exact command, URL, or observable result — never "make sure it works."
 
+Standards: <the `dev-standards-handbook` topics this ticket's work touches, by name, chosen with the handbook's router; `none` if no topic applies>
+
 </ticket-body-template>
 
 **File paths and code snippets stay out of the body** — they go stale fast. Exception: prototype snippets that encode a decision more precisely than prose can (state machine, schema, type shape).
