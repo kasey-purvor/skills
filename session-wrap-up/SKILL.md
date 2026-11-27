@@ -1,11 +1,12 @@
 ---
 name: session-wrap-up
-description: Review a session's transcript for worthwhile, durable decisions, traps and instruction corrections. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
+description: Review a session's transcript for worthwhile, durable decisions, traps and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
+argument-hint: "Optional: 'skill edits' to also look for corrections to skills"
 ---
 
 # Session wrap-up
 
-Preserve only what will materially help future work: durable decisions, non-obvious traps, and instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt. The human says yes or no to each qualifying line. Nothing is written without a yes.
+Preserve only what will materially help future work: durable decisions, non-obvious traps, and lines in the repo's instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt. The human says yes or no to each qualifying line. Nothing is written without a yes.
 
 ## When
 
@@ -54,8 +55,8 @@ For each one, say what happened in plain words and which moment in the session i
 1. **Decisions the human made that are settled.** The human's words, not an agent's suggestion that nobody answered.
 2. **Traps that cost time in this repo:** a hook that bit, a flaky test, a command that must run from a certain place.
 3. **Traps in a tool or a machine:** Claude Code, Codex, Linear, a scraping or search service, git and GitHub, the machines.
-4. **Instruction gaps or errors:** instructions in the repo or an existing workflow skill that this session demonstrated were missing, ambiguous or wrong.
-5. **Decisions, changes of scope and blockers that never reached their ticket.** They should have been recorded when they happened. This is the second chance.
+4. **Instruction gaps or errors in the repo:** instructions in the repo's own files that this session demonstrated were missing, ambiguous or wrong. A gap in a skill is not a candidate unless the human asked for skill edits (see "Skill edits, only when asked").
+5. **Decisions, changes of scope and blockers that never reached their ticket.** This is the second chance to record them.
 6. **Lines in the repo's agent instructions that this session made untrue or out of date:** a command, an environment, a rule or a part of the stack changed, or the setup has stopped fitting the project (it is about to go live, for example).
 
 Builders report their traps at the end of their final reports (what bit, the fix, roughly how long it cost). Those reports are kept whole where the main session received them, as `AGENT-MSG`. A final report that never arrived is kept in that subagent's part at the end.
@@ -66,13 +67,13 @@ An observation earns a proposal only if it adds specific, durable information th
 
 - Skip ordinary competence advice, routine agent inattention, session narratives, and reminders to follow existing instructions. Do not turn every mistake into a new rule.
 - Keep ticket status, completion evidence and ticket-specific decisions in the tracker. Promote a decision only when it establishes an enduring repo policy or domain rule that is missing from the repo docs.
-- Repo pitfalls must describe a specific repo constraint or trap and a verified way to avoid it. When a useful lesson instead exposes a gap in an existing workflow skill, prefer a targeted correction to that skill. Name the missing, ambiguous or wrong instruction; merely failing to follow adequate instructions does not qualify.
+- Repo pitfalls must describe a specific repo constraint or trap and a verified way to avoid it.
 - For a trap line in the handbook's `topics/pitfalls.md` (traps in shared tools and machines), require a specific, observed tool or machine behaviour, its trigger and consequence, and an actionable workaround useful across repos. General workflow advice such as "check linked evidence" does not qualify. A demonstrated hidden tool constraint can qualify on its first occurrence.
 - Check existing guidance before proposing an addition. Do not rephrase what is already covered or move a rejected proposal elsewhere just to retain it. Uncertain value is a reason to omit it, not to ask the human to filter it.
 
 ## Check what is already there
 
-Read `docs/decisions.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill). For a workflow candidate, also read the existing skill and the relevant procedure it references before deciding there is a gap.
+Read `docs/decisions.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill).
 
 - A decision an ADR already holds: skip it.
 - The same qualifying trap again: propose bumping its `seen` count, not a new line.
@@ -85,13 +86,18 @@ Read `docs/decisions.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the to
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | A decision                                                                | `docs/decisions.md`. If it passes the ADR test (hard to reverse, surprising without context, the result of a real trade-off), offer an architecture decision record (ADR) instead |
 | A qualifying repo-specific constraint or trap                             | `docs/pitfalls.md`                                                                                   |
-| A demonstrated gap or error in an existing workflow skill                 | A targeted correction to the owning `SKILL.md` or referenced procedure                               |
 | A qualifying trap in a shared tool or machine                             | the handbook's `topics/pitfalls.md`, under its tool's heading                                            |
-| A wrong instruction                                                       | a proposed edit to that file                                                                         |
-| A decision, change of scope or blocker its ticket does not record         | a comment on that ticket, or an edit to its description for a change of scope                        |
+| A wrong instruction in the repo                                           | a proposed edit to that file                                                                         |
+| A decision, change of scope or blocker its ticket does not record         | that ticket                                                                                          |
 | A line in the repo's agent instructions that is now untrue or out of date | a proposed edit to that line. Where the setup itself no longer fits the project, propose running the `set-up-sdlc` skill again |
 
-Prefer correcting the owning procedure over copying the same lesson into several destinations. Routing does not rescue a candidate that failed selection.
+Give a lesson one destination, not several. Routing does not rescue a candidate that failed selection.
+
+## Skill edits, only when asked
+
+By default this review proposes nothing for a skill's file. A lesson whose only home would be a skill is left out; do not move it into a pitfalls file to keep it. The one exception is a trap line for the handbook's `topics/pitfalls.md`, as above.
+
+When the human asked for skill edits on invoking this skill, in any words, add one kind of candidate: an instruction in an existing workflow skill that this session demonstrated was missing, ambiguous or wrong. Merely failing to follow adequate instructions does not qualify. Read the skill, and the procedure it refers to, before deciding there is a gap. Propose a targeted correction to the owning `SKILL.md` or referenced procedure, naming the instruction. Give a reader this kind as well.
 
 ## Ask, line by line
 
@@ -99,8 +105,8 @@ Only if proposals survive selection, send one short message, grouped by destinat
 
 ## Write
 
-- **Repo changes** (decisions, pitfalls, instruction fixes including repo-local skills, and deletions) land in one pull request: the stream's last pull request if there is one and it has not merged, otherwise a small docs pull request. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes.
-- **Shared-skill edits and handbook lines** land as one change in the skills repo (`~/.agents/skills`). Leave it uncommitted: the human commits and pushes it from their own profile.
+- **Repo changes** (decisions, pitfalls, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes.
+- **Handbook lines, and any skill edits the human asked for,** land as one change in the skills repo (`~/.agents/skills`). Leave it uncommitted: the human commits and pushes it from their own profile.
 
 ## Never copy a secret
 
