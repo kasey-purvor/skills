@@ -9,9 +9,9 @@ Produce evidence that the delivered interface satisfies the assigned change, usi
 
 ## Ownership and preparation
 
-The coordinator supplies requirements, checkout/revision, environment, affected journeys and roles, operational setup and permitted test actions. It dispatches a fresh browser verifier by default when the repo's agent instructions call for one. Assigned verifiers do only their portion and report to the coordinator; do not dispatch agents, fix code or manage tracker states. Disclose when independent delegation is unavailable.
+The coordinator supplies the ticket, checkout/revision, environment, affected journeys and roles, operational setup and permitted test actions. It dispatches a fresh browser verifier by default when the repo's agent instructions call for one. Read the ticket yourself, its description and its comments (`get_issue` and `list_comments`): they are the requirements. Where there is no ticket, the brief supplies them. A verifier does not fix code. A builder using this skill to check its own change is not a verifier: it fixes what it finds, and what it captures is its own test evidence. Disclose when independent delegation is unavailable.
 
-Read applicable project instructions, frontend conventions and operational setup. Load [dev-standards-handbook](../dev-standards-handbook/SKILL.md) and use its router: frontend-development, the relevant groups of [Front-end Patterns](../dev-standards-handbook/topics/frontend-patterns.md) (the observable-fault catalogue, with its probe sizes) and relevant testing guidance are usual starting points; add identity, contracts or other chapters when the change concerns them. State the selection and reason within the authorised assignment. Do not recursively launch code review from the router. Source inspection can aid setup or diagnosis, but verification claims require the running interface.
+Read applicable project instructions, frontend conventions and operational setup. Load [dev-standards-handbook](../dev-standards-handbook/SKILL.md) and use its router: frontend-development, the relevant groups of [Front-end Patterns](../dev-standards-handbook/topics/frontend-patterns.md) (the observable-fault catalogue, with its probe sizes) and relevant testing guidance are usual starting points; add identity, contracts or other topics when the change concerns them. State the selection and reason within the authorised assignment. Do not recursively launch code review from the router. Source inspection can aid setup or diagnosis, but verification claims require the running interface.
 
 Identify the running build: checkout/commit plus a dirty-tree fingerprint when needed, or deployed version. Local success is not deployment evidence. Report a coverage gap if the build cannot be matched to the change. Coordinate a stable revision; a server changed during the run may invalidate evidence.
 
@@ -33,7 +33,7 @@ Choose checks from the affected requirements and handbook rather than extending 
 4. Inspect relevant console errors and failed requests produced during the journey. Distinguish reproduced, pre-existing and unresolved problems without exposing credentials or sensitive content.
 5. Capture important rendered states and **open and inspect the images**. Record actions and before/after outcomes supporting behavioural claims: a screenshot alone does not prove an interaction worked. Wait for observable settled conditions rather than arbitrary delays.
 
-Keep screenshots/traces local unless the project explicitly requires authorised tracker attachments. Do not publish previews externally or commit evidence artifacts into the product repository. The coordinator posts evidence unless uploads are explicitly assigned to the verifier.
+Keep screenshots/traces local, and hand their paths to the coordinator with your report. Do not publish previews externally or commit evidence artifacts into the product repository.
 
 Use existing tests or a small disposable browser driver when useful. Do not install Playwright planner/generator/healer agents, generate a new regression suite or auto-heal assertions in this workflow. Confirmed defects can go to a fixer following the ordinary TDD and regression-test requirements; those existing requirements still apply.
 
@@ -44,6 +44,6 @@ Return:
 - Tested revision/build, environment, roles and viewports, including limits on matching them to the change.
 - Requirements/journeys checked with observed outcomes: passed, failed or not verified.
 - Screenshot/trace paths, meaningful browser errors, reproduction steps, data changes and records left behind. Exclude credentials, session files and raw action-link tokens.
-- Confirmed findings ranked by impact using [review-findings.md](../review-code-change/review-findings.md), plus coverage gaps and blockers. Report to the coordinator; do not create tracker work yourself.
+- Confirmed findings ranked by impact using [review-findings.md](../review-code-change/review-findings.md), plus coverage gaps and blockers.
 
 Claim completion only to the extent supported by the evidence. A material unverified prerequisite/state yields a partial or blocked result rather than a full pass. After fixes, rerun affected journeys against the new revision with fresh evidence. Recheck wider behaviour only when the fix invalidates earlier coverage.
