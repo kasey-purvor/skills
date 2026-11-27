@@ -9,7 +9,7 @@ These apply to any code review, in a stream or on a lone ticket.
 3. **Covered by a ruling.** The human has already ruled on the point: a line tagged `review` in the repo's rulings file (`docs/rulings.md`) covers it. Do what the ruling says, which is to fix the finding or to drop it, and name the ruling. Do not ask again.
 4. **Settled by the human.** For anything else left unfixed, suggest a ticket or dropping it, with your reason. They decide.
 
-Raise a security finding with the human as soon as it is found, and don't drop one yourself. If a ruling covers it, follow the ruling and do not ask again, but tell the human at once that it came up, with the ruling named.
+Raise a security finding with the human as soon as it is found, and don't drop one yourself unless a ruling covers it. If one does, follow it and do not ask again, but tell the human at once that it came up, with the ruling named.
 
 - **A ticket** is for work the human would plausibly schedule on its own merit. It gets the `review` label and goes in the epic it fits, or in the team with no project if none fits.
 

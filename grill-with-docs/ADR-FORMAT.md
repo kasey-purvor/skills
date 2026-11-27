@@ -1,6 +1,6 @@
 # ADRs: when to offer one
 
-How an ADR file is named and written is in the repo's `docs/agents/domain.md`, under "ADRs".
+How an ADR file is named and written is in the repo's `docs/agents/domain.md`, under "ADRs". If that document gives no shape for the file, it is older than the setup skill's copy: tell the human, and suggest bringing it up to date, before you write one.
 
 Setup creates the `docs/adr/` directory. If it is missing, tell the human; do not create it.
 

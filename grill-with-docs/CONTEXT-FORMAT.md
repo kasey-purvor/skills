@@ -1,6 +1,6 @@
 # CONTEXT.md: choosing and wording a term
 
-How an entry is written, and what a session is shown of it, is in the repo's `docs/agents/domain.md`, under "The vocabulary".
+How an entry is written, and what a session is shown of it, is in the repo's `docs/agents/domain.md`, under "The vocabulary". If that document gives no shape for an entry, it is older than the setup skill's copy: tell the human, and suggest bringing it up to date, before you write one.
 
 ## Rules
 

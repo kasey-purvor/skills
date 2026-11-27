@@ -73,7 +73,7 @@ An observation earns a proposal only if it adds specific, durable information th
 
 ## Check what is already there
 
-Read `docs/rulings.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill).
+Read `docs/rulings.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill). A repo set up before the rulings file was renamed still has it as `docs/decisions.md`: use the file the repo has.
 
 Then look for these four cases. For each, propose what the repo's `docs/agents/domain.md` rules (for a handbook line, what the top of `topics/pitfalls.md` rules):
 
