@@ -47,11 +47,11 @@ So `AGENTS.md` is the centre. A skill keeps the steps of its own procedure, the 
 
 ### The fixed sections of `AGENTS.md`
 
-These stay as written in every repo, because shared pieces rely on them. The house rules are the exception: they are a standard set, not fixed text (see the first point under the table). The table is a first cut **(the agent's)**, to be confirmed section by section when the demo is written (see part 3).
+These stay as written in every repo, because shared pieces rely on them. The house rules are the exception: they are a repo's own, and the demo's rows are where a repo starts (see the first point under the table). The table is a first cut **(the agent's)**, to be confirmed section by section when the demo is written (see part 3).
 
 | Section | What it holds | What relies on it |
 | --- | --- | --- |
-| House rules | A standard set. Shared pieces rely on six of its rows: models for subagents, when reviews are asked for, fix rounds, no credit to an AI, other sessions, and how this file changes | `stream`, `review-code-change`, `handoff`, the builder |
+| House rules | A repo's own, starting from the demo's rows, and so not fixed. Something else leans on six of the rows: models for subagents, when reviews are asked for, fix rounds, no credit to an AI, other sessions, and how this file changes | `stream`, `review-code-change`, `handoff`, the builder |
 | Skills | Which skill to load at which moment | Every skill: it is the one place that routes an agent to a skill |
 | Subagents | Who is sent, what each works from, that none sends another or writes a context file | The builder and reviewer definitions, `review-code-change`, `verify-frontend-change` |
 | Context files | The list of files, and "ask the human first" | Every subagent. Since 27 November (DEV-24) a builder and a code reviewer are given the domain document when they start, and no other subagent is |
@@ -59,9 +59,8 @@ These stay as written in every repo, because shared pieces rely on them. The hou
 | Worktrees | Where building happens and how a branch is named | The three guard hooks, the builder, `stream` |
 | Deciding what to build, and Building | The two routes, step by step | `grill-with-docs`, `to-prd`, `to-issues`, `review-code-change`, `verify-frontend-change`, `linear`, `stream` |
 
-- **The house rules are a standard set, not fixed text.** Kasey, 26 November: "house rules are not strictly rules that apply globally across all repos, we just call them house rules, and there'll be a standard template set that can be added to." The set comes with the demo, and a repo can add to it.
+- **The house rules are a repo's own. No row is fixed.** Kasey, 26 November: "house rules are not strictly rules that apply globally across all repos, we just call them house rules, and there'll be a standard template set that can be added to." And on 27 November, during the test runs of step 11: "Can we also slacken off the house rules having to be applied in every repo? They're just called house rules." So the demo's note offers the rows as they stand, and the owner keeps, changes or drops each one and adds the repo's own. The note still says what leans on six of the rows, so the owner hears it before changing or dropping one: that is the setup skill's third rule, and it stays. The sentence "These rules are the same in every repo that uses this setup" came out of Org Assist's `AGENTS.md` on 27 November (pull request 29) and out of the demo.
 - **Still to ask him, at the setup skill's step (not yet confirmed):**
-  - May a repo also change a row of the standard set, or only add to it? Earlier on 26 November he said the house rules "can have some changes and additions". If a repo may change a row that a skill relies on, say what happens to that skill.
   - Do two other texts stay the same in every repo? They are the opening paragraph of the Scheduled runs section, and the line under the stack table saying the table is the whole list. The closed tickets say he ruled them fixed in version 1. That could not be checked against his words, and he did not mention them on 26 November.
 - A section may hold a few slots for the repo's own values: its Linear team, its check command, its nearest thing to production. The demo marks each slot.
 - **The table was confirmed on 27 November, section by section, while the demo's notes were written (DEV-27).** It held. Four things were found that it does not name, and the demo's notes carry each:
@@ -319,7 +318,6 @@ Each of these stands alone and does not hold up the rest.
 | A file of notes on Codex inside the superpowers skill says that in Codex's own app, where no branch is checked out, the agent commits its work. `AGENTS.md` forbids a commit with no branch checked out | Here; with the superpowers trims |
 | Links from one skill to another. A review counted 63, most of them not needed | Here |
 | `AGENTS.md` repeats itself in three places, and copies the domain document's table of files. They were left when the demo was made, on the agent's recommendation, so the demo and Org Assist's file are the same text. His answer is still owed | DEV-27 |
-| Org Assist's `AGENTS.md` says its house rules "are the same in every repo that uses this setup". He has ruled that a repo may add to them. The demo keeps the sentence, and its note says to reword it where a repo adds or changes a row | DEV-27; a change in Org Assist needs his yes |
 | A fresh clone has no `.claude/worktrees/` folder, because git ignores it. The write guard acts only where the folder is, so it does not act in a fresh clone until the first worktree is made | DEV-26; found at step 11 |
 | Splitting `linear` into a short file and a reference file; the smaller trims; three stale lines in skills | Here |
 | The handbook's router lets a sent agent send another when its brief allows. `AGENTS.md` says none does | Here |
@@ -351,7 +349,8 @@ These came from the evidence check, from the cold read, or were proposed to him.
 
 10. **Settled in part.** Which texts are the same in every repo.
     - Answered, 26 November: the house rules are a standard set that a repo can add to.
-    - Built on the agent's recommendation at step 11 (DEV-27), and not yet confirmed by him. Six rows are kept as written; the other four stay unless the owner wants one changed; a repo may add rows. The opening paragraph of Scheduled runs and the line under the stack table are kept as written.
+    - Answered further, 27 November: no row of the house rules is fixed. His words are under the table of fixed sections in part 1. The demo's note was changed to match after the first two test runs of step 11, and before the last two.
+    - Built on the agent's recommendation at step 11 (DEV-27), and not yet confirmed by him. The opening paragraph of Scheduled runs and the line under the stack table are kept as written.
 11. **Answered: no.** The four rules for changing a repo's checks do not become fixed text in every repo. They are recommendations (see part 3). His words, 26 November: "We don't have rules, really."
 12. **Built on the agent's recommendation at step 11 (DEV-27), and not yet confirmed by him.** A placeholder for a context file keeps a title and one line pointing at the domain document. Added on 26 November.
 13. **Open: when DEV-28 is closed, at the end of the stream.** That where his global instructions differ from a repo's `AGENTS.md`, `AGENTS.md` is treated as right, for this work only (see section 7). Added on 26 November.

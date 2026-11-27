@@ -1,6 +1,6 @@
 # Agent instructions
 
-> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 27 November 2026 (commit `25d7b8a`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
+> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 27 November 2026 (commit `bb389aa`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
 >
 > Each note opens by saying how its section is treated:
 >
@@ -16,20 +16,18 @@ Org Assist is a web application that helps large organisations plan a reorganisa
 
 ## House rules
 
-> **Setup note. Keep as written, and add this repo's own rows.** These are the standard house rules that come with the setup. Shared pieces rely on six of the rows, and those stay word for word:
+> **Setup note. This repo's own, starting from these rows.** A repo's house rules are its own. Offer the owner these rows as they stand. The owner keeps, changes or drops each one, and adds the repo's own. Something else leans on six of the rows. Before the owner changes or drops one of those, say what:
 >
 > - **Models:** `review-code-change` takes the model and effort for review work from it.
-> - **Reviews:** `review-code-change` leaves it to this row to say when it is run, and `stream` assumes the human was asked once, when the stream was planned.
-> - **Fix rounds:** no skill states it.
+> - **Reviews:** `review-code-change` leaves it to this row to say when it is run, and `stream` assumes the human was asked once, when the stream was planned. Step 4 of Building points at it.
+> - **Fix rounds:** no skill states it. Without the row, nothing says a finished builder is not resumed.
 > - **Credit:** no skill and no agent definition states it.
-> - **Other sessions:** `stream` points at it for who runs the check with other sessions.
+> - **Other sessions:** `stream` points at it for who runs the check with other sessions. Step 1 of Building points at it.
 > - **This file:** `session-wrap-up` works under it when it proposes a correction to this file.
 >
-> Naming, Layout, Decisions and Secrets are in the standard set too, and stay unless the owner wants one changed for this repo. The Naming row gives the casing for TypeScript and Python, so a repo in another language adds its own. `handoff` relies on the exception in the Secrets row. A repo may add rows of its own. Where it adds or changes one, the sentence "These rules are the same in every repo that uses this setup" is reworded to match.
+> The Naming row gives the casing for TypeScript and Python, so a repo in another language adds its own. `handoff` relies on the exception in the Secrets row. The heading stays "House rules", because the Building table calls two of its steps "a house rule".
 
 This codebase will outlive you. Every shortcut becomes someone else's burden; every hack compounds into technical debt. You are shaping the project — the patterns you establish get copied, the corners you cut get cut again. Fight entropy. Leave the codebase better than you found it.
-
-These rules are the same in every repo that uses this setup.
 
 | | Rule |
 | --- | --- |
