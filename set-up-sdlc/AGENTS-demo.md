@@ -1,6 +1,6 @@
 # Agent instructions
 
-> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 27 November 2026 (commit `bb389aa`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
+> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 27 November 2026 (commit `f7ae47e`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
 >
 > Each note opens by saying how its section is treated:
 >
@@ -146,16 +146,16 @@ A reviewer or a verifier changes nothing on a ticket. It reports to you.
 > **Setup note. Keep, with this repo's values.** Two guard hooks hold these rules, and their messages use the same words. The worktree guard refuses a worktree outside `.claude/worktrees/`, one not cut from `origin/main`, and one with no named branch. The write guard refuses an edit or a commit in the main folder. The builder and `stream` rely on the rules too. The repo's own values:
 >
 > - **The ticket prefix** in the example folder name.
-> - **What is run in a new worktree** before work starts there: whatever gives it the same installed packages, commit hook and (in Python) virtual environment as the main folder. If nothing needs running, that bullet goes.
+> - **What is run in a new worktree** before work starts there, and the sentence after it that says why: whatever gives it the same installed packages, commit hook and (in Python) virtual environment as the main folder. If nothing needs running, that bullet goes.
 
 A worktree is a second working folder on its own branch, sharing the repo's history. It is how several agents build at once without treading on each other.
 
 - All building happens in a worktree, never in the main folder. The main folder stays on `main`.
-- One branch, one worktree, one pull request. Branches are cut from `origin/main` and named `<user>/<ticket-id>-<slug>`, main ticket first.
+- One branch, one worktree, one pull request. Branches are cut from `origin/main` and named `<user>/<ticket-id>-<slug>`, main ticket first. `<user>` is your GitHub login in lower case: `gh api user --jq '.login | ascii_downcase'`.
 - Worktrees live in `.claude/worktrees/`, named for the ticket: `.claude/worktrees/{{org}}-123`.
 - Work with no ticket keeps these rules without the ticket id: the branch is `<user>/<slug>` and the worktree `.claude/worktrees/<slug>`.
 - A worktree is yours if you made it, or if the human, your brief, a handoff or a stream ticket you have picked up gives it to you. Any other belongs to another session: leave it alone.
-- Run `{{pnpm install}}` in every new worktree before working there. A new worktree starts without the installed packages and without a working commit hook.
+- Run `{{pnpm install}}` in every new worktree before working there. {{A new worktree starts without the installed packages and without a working commit hook.}}
 
 ### Deciding what to build
 
