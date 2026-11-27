@@ -50,7 +50,7 @@ Nothing goes into rulings or pitfalls that the human did not decide or an agent 
 ## Reading them
 
 - Read `docs/rulings.md` and `docs/pitfalls.md` before the first command of a piece of work, and the tool and machine traps in the handbook's `topics/pitfalls.md` with them.
-- If a hook put these files in your context when the session started, you have read them: do not read them again. Open a file only for the reason or the detail behind a line.
+- If a hook put these files in your context when you started, you have read them: do not read them again. Open a file only for the reason or the detail behind a line.
 - Read `CONTEXT.md` and the ADRs that touch the area you are about to work in.
 - Use the vocabulary's terms when you name a concept in a ticket, a test or a proposal. If the term you need is not there, either you are inventing language the project does not use, or there is a gap to raise with the human.
 - If your work goes against an ADR or a ruling, say so plainly. Do not quietly go against it.
