@@ -1,0 +1,124 @@
+"""Prove that check-setup.py can fail: build a good repo from the skill's files, then break it one way at a time.
+
+Usage: python3 -I break-check-setup.py <check-setup.py> <the skill's folder> <a fresh scratch folder>
+
+Each break must make the check exit 1 and print the line named for it. One change must NOT
+fail it: a different value in a slot. The good repo is rebuilt before each break.
+"""
+import pathlib
+import shutil
+import subprocess
+import sys
+
+check, skill, scratch = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
+if scratch.exists():
+    sys.exit(f"{scratch} is already there: give a fresh folder")
+repo = scratch / "repo"
+
+
+def strip_demo(text):
+    out, lines, i = [], text.split("\n"), 0
+    while i < len(lines):
+        if lines[i].startswith("> **Setup note"):
+            while i < len(lines) and lines[i].startswith(">"):
+                i += 1
+            i += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out).replace("{{", "").replace("}}", "")
+
+
+GOOD = strip_demo((skill / "AGENTS-demo.md").read_text(encoding="utf-8"))
+
+
+def build():
+    if repo.exists():
+        shutil.rmtree(repo)
+    repo.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    (repo / "AGENTS.md").write_text(GOOD, encoding="utf-8")
+    shutil.copytree(skill / "placeholders", repo, dirs_exist_ok=True)
+    (repo / "docs/agents").mkdir(parents=True)
+    shutil.copyfile(skill / "domain.md", repo / "docs/agents/domain.md")
+    (repo / ".claude/worktrees").mkdir(parents=True)
+    (repo / ".gitignore").write_text(".claude/worktrees/\n", encoding="utf-8")
+
+
+def agents(old, new):
+    def go():
+        t = (repo / "AGENTS.md").read_text(encoding="utf-8")
+        assert t.count(old) == 1, f"{old!r} found {t.count(old)} times"
+        (repo / "AGENTS.md").write_text(t.replace(old, new), encoding="utf-8")
+    return go
+
+
+def append(path, text):
+    def go():
+        with open(repo / path, "a", encoding="utf-8") as handle:
+            handle.write(text)
+    return go
+
+
+BREAKS = [
+    ("a kept word changed in the Skills table",
+     agents("Load the skill when its moment comes.", "Load a skill if you like."), "DIFF  [Skills] kept word for word"),
+    ("the Credit house rule taken out",
+     agents("| Credit | Nothing you write credits an AI: not a commit, a pull request or a ticket. |\n", ""),
+     "DIFF  [House rules] the Credit row is word for word"),
+    ("the Fix rounds house rule loosened",
+     agents("A builder that has finished is never resumed.", "A builder that has finished may be resumed."),
+     "DIFF  [House rules] the Fix rounds row is word for word"),
+    ("a double brace left in the file",
+     agents("Linear team **OrgAssist**", "Linear team **{{OrgAssist}}**"), "FAIL  AGENTS.md holds no double brace"),
+    ("a setup note left in the file",
+     agents("## Skills\n", "## Skills\n\n> **Setup note. Keep as written.** Left behind.\n"), "FAIL  AGENTS.md holds no setup note"),
+    ("the domain document changed", append("docs/agents/domain.md", "\nOne more line.\n"),
+     "FAIL  docs/agents/domain.md is identical to the master copy"),
+    ("the pitfalls file missing", lambda: (repo / "docs/pitfalls.md").unlink(), "FAIL  docs/pitfalls.md is there"),
+    ("the ADR folder missing", lambda: shutil.rmtree(repo / "docs/adr"), "FAIL  the folder docs/adr/ is there"),
+    ("the worktrees folder not ignored by git", lambda: (repo / ".gitignore").write_text("", encoding="utf-8"),
+     "FAIL  .claude/worktrees/ is there and git ignores it"),
+    ("kept text changed beside a value in Tickets",
+     agents("Product work always has a ticket.", "Product work usually has a ticket."),
+     "DIFF  [Tickets] kept, apart from the repo's own values"),
+    ("a kept step changed in Building",
+     agents("| 5. Fix | Each round of fixes goes to a fresh builder", "| 5. Fix | Each round of fixes goes to the same builder"),
+     "DIFF  [Building] kept, apart from the repo's own values"),
+    ("the Subagents section taken out",
+     agents("## Subagents\n", "## Helpers\n"), "FAIL  [Subagents] the heading is not in the repo's file"),
+    ("the paragraph under the stack table changed",
+     agents("This table is the whole list.", "This table is most of the list."),
+     "DIFF  [About this repo] the paragraph under the table is word for word"),
+    ("the first paragraph of Scheduled runs changed",
+     agents("A scheduled run reports and never acts", "A scheduled run reports and sometimes acts"),
+     "DIFF  [Scheduled runs] the first paragraph is word for word"),
+]
+MUST_PASS = [
+    ("the repo as built", lambda: None),
+    ("another Linear team and prefix in the slots",
+     agents("Linear team **OrgAssist**, prefix **ORG**.", "Linear team **Dev Team**, prefix **DEV**.")),
+    ("another command in the new-worktree slot", agents("- Run `pnpm install` in every", "- Run `uv sync` in every")),
+    ("a house rule of the repo's own added",
+     agents("| This file | If something", "| Money | Money is always a Decimal, never a float. |\n| This file | If something")),
+]
+
+failed = 0
+for name, breaker in MUST_PASS:
+    build()
+    breaker()
+    r = subprocess.run([sys.executable, "-I", check, str(skill), str(repo)], capture_output=True, text=True)
+    ok = r.returncode == 0
+    failed += not ok
+    print(f"{'ok  ' if ok else 'BAD '} passes: {name} (exit {r.returncode})")
+    if not ok:
+        print("\n".join("       " + l for l in r.stdout.split("\n") if l.startswith(("FAIL", "DIFF"))))
+for name, breaker, expect in BREAKS:
+    build()
+    breaker()
+    r = subprocess.run([sys.executable, "-I", check, str(skill), str(repo)], capture_output=True, text=True)
+    ok = r.returncode == 1 and expect in r.stdout
+    failed += not ok
+    print(f"{'ok  ' if ok else 'BAD '} fails: {name}: exit {r.returncode}, {'said' if expect in r.stdout else 'did NOT say'} \"{expect}\"")
+shutil.rmtree(scratch)
+sys.exit(1 if failed else 0)
