@@ -1,6 +1,6 @@
 # Version 2 of the agent setup: the design
 
-Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). On 27 November it was brought up to date for the builder definition (DEV-20). This is the one document that says what version 2 is.
+Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). On 27 November it was brought up to date for the builder definition (DEV-20), and for the reviewers and the verifier (DEV-21). This is the one document that says what version 2 is.
 
 It says what the setup should look like. It does not say what to do next: the list of work, and its tickets, come from comparing this with what exists today.
 
@@ -136,8 +136,8 @@ Kasey asked for an easy distinction on 26 November, after the two got mixed up.
 | --- | --- |
 | `linear` | The tool's manual. It no longer says who may change a ticket, and its meanings for In Progress, In Review and Done change to the ones above. It keeps Linear's own conventions: the labels and priority only a human sets, how a ticket an agent creates is labelled, projects. Its recipe for adding a label uses the tool's add and remove options |
 | `stream` | Left as it is for now, with its sentence that reviews start without asking |
-| `review-code-change` | Keeps what a code-review brief carries and what happens to a finding: fixed, dropped by the agent as trivial, or settled by Kasey. The ticket reviewer reads the handbook topics on the ticket's `Standards:` line as well as those its brief names, and the coordinator's lines telling the sender to name them stay. The method for breaking code in a throwaway copy leaves the coordinator's file and goes into the two files the reviewers read **(not yet confirmed)** |
-| `verify-frontend-change` | Keeps what the verifier's brief carries. The verifier reads the ticket, its description and its comments. It posts nothing on a ticket; it hands its evidence to the main agent |
+| `review-code-change` | Keeps what a code-review brief carries and what happens to a finding: fixed, dropped by the agent as trivial, or settled by Kasey. The ticket reviewer reads the handbook topics on the ticket's `Standards:` line as well as those its brief names, and the coordinator's lines telling the sender to name them stay. The method for breaking code in a throwaway copy leaves the coordinator's file and goes into the two files the reviewers read. Done on 27 November (DEV-21): he was asked, and was told the rule itself does not change |
+| `verify-frontend-change` | Keeps what the verifier's brief carries. The verifier reads the ticket, its description and its comments. It posts nothing on a ticket; it hands its evidence to the main agent. Done on 27 November (DEV-21). The skill also says that a builder using it on its own change is not a verifier: it fixes what it finds, and what it captures is its own test evidence |
 | `session-wrap-up` | Proposes edits to other skills only when asked. Keeps its own procedure for decisions and pitfalls, and its two rules for when it is offered: once `to-issues` has published a plan's tickets, and never after a grill alone |
 | `grill-with-docs` | Keeps its procedure. The shapes of a vocabulary entry and of an ADR file move into the domain document |
 | `improve-codebase-architecture`, `prototype`, `to-issues`, `to-prd`, `handoff` | Each keeps its own procedure and loses its copies of core rules. `prototype` keeps its own stricter rule: it changes no document in the repo |
@@ -153,7 +153,7 @@ Agents do not edit a skill unless he has asked for that edit. Kasey, 26 November
 ### Agent definitions
 
 - **The builder.** Holds only what is special to a builder, and loses what `AGENTS.md` already gives it. It takes its work from the ticket, and its handbook topics from the ticket and from the brief. It keeps its rules on when to stop, and on committing only with Kasey's authorisation. Its list of context files to read stays until subagents are given the context some other way (DEV-24). Kasey, 27 November, on when the list comes out: "If it's just a question of when we do changes that will be done, I don't care. You just need to keep track of it." Done on 27 November (DEV-20): the definition went from 1,313 words to 893.
-- **The code reviewer.** Short already. One of its lines partly repeats `AGENTS.md`; that part goes, and the rest of the line stays.
+- **The code reviewer.** Short already. One of its lines partly repeats `AGENTS.md`; that part goes, and the rest of the line stays. Done on 27 November (DEV-21).
 
 ### The hooks the setup relies on
 
@@ -307,7 +307,7 @@ These came from the evidence check, from the cold read, or were proposed to him.
 3. **Open: step 9, DEV-25.** The formats move into the domain document before the grill skill is trimmed.
 4. **Settled, 27 November.** The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context (DEV-24). Asked about the builder's list, he said it is only a question of when: "If it's just a question of when we do changes that will be done, I don't care. You just need to keep track of it." That the same covers the reviewer's list is the agent's reading.
 5. **Open: step 7, DEV-23.** `handoff` and the wrap-up defer to the repo on adding to a pushed pull request.
-6. **Open: step 5, DEV-21.** The throwaway-copy method goes into both files the reviewers read.
+6. **Settled, 27 November.** The throwaway-copy method is in both files the reviewers read, and out of the coordinator's file (DEV-21). He asked: "we're not banning them from doing that, are we? We're just saying they must put it back." He was told there is no ban, and that the rule is unchanged: the breaking is done in a copy outside the repo, which is stricter than putting the code back. Whether to loosen it is his to say.
 7. **Settled.** The revised rows of the tickets section.
    - Settled, by his rulings of 26 November: what In Review and Done mean, and that the agent makes every move.
    - Gone: the line on what to do when Linear is slow.
@@ -326,7 +326,7 @@ These came from the evidence check, from the cold read, or were proposed to him.
 12. **Open: step 11, DEV-27.** Whether a placeholder for a context file keeps a title and one line pointing at the domain document, or is empty. Added on 26 November.
 13. **Open: when DEV-28 is closed, at the end of the stream.** That where his global instructions differ from a repo's `AGENTS.md`, `AGENTS.md` is treated as right, for this work only (see section 7). Added on 26 November.
 
-The drafted texts are put to him word for word when they land: the tickets section at step 2, the builder's lines at step 4, and the ticket reviewer's line at step 5. That the ticket reviewer reads the handbook topics on the ticket's `Standards:` line was ruled in outline on 26 November.
+The drafted texts are put to him word for word when they land: the tickets section at step 2, the builder's lines at step 4, and the ticket reviewer's line at step 5. That the ticket reviewer reads the handbook topics on the ticket's `Standards:` line was ruled in outline on 26 November. All three texts have now landed. His yes to the reviewer's line, 27 November: "Yeah, that all looks good."
 
 ## 10. What was measured
 
@@ -335,6 +335,7 @@ The drafted texts are put to him word for word when they land: the tickets secti
 - **Handbook topics, tested 26 November.** Six Opus builders built one small ticket whose `Standards:` line named two topics, under three wordings. All six read both topics whole before writing code. Only the strict wording produced reports saying how each topic was used.
 - **Handbook topics, in real builds.** Where a ticket carried a `Standards:` line (ORG-3 and ORG-4), the builders read every topic on it whole, though no brief named any. The builders that read none had no ticket.
 - **The builder's dry run, 27 November.** One builder, spawned with a name from a session started after the definition was edited, built a throwaway ticket. It loaded its three skills itself. It read the ticket's description and comments, and three handbook topics whole, before any code: two from the ticket's `Standards:` line and one from its brief. It moved the ticket to In Progress, recorded its decisions and its test evidence on it, and ran the full local check, none of which its definition tells it to do any more. It made eight commits, with no credit to an AI, and pushed nothing.
+- **The reviewers' dry run, 27 November.** A ticket reviewer and a bug hunter, sent at the same moment from a session started after their files were edited, checked the change the test builder had made. Neither brief named a handbook topic or mentioned the throwaway copy. The ticket reviewer read the ticket's description and comments with the two named calls, without loading the `linear` skill, and read both topics on the ticket's `Standards:` line whole before it looked at the change. Each broke code only in a `git archive` copy in its scratch folder, and deleted the copy. Afterwards every file in the shared checkout was byte for byte as before, and neither had written to the ticket. Both found the same real defect by different routes.
 - **Linear's delay, 26 November.** A new comment was missing from six reads made 34 to 56 seconds after it was posted. A status change read as unchanged for between one and two minutes, and the tool's own reply showed the old status.
 - **Linear on the OrgAssist team, 26 November.** See "Linear settings" above.
 - **The evidence check, 25 November.** Three subagents checked 100 or so claims about where each rule is written. 91 held, and the rest were corrected.
