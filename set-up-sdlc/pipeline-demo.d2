@@ -1,0 +1,50 @@
+# The route a change takes and its three gates, for AGENTS.md.
+# Render to pipeline.png (layout elk, pad 40) whenever this changes.
+direction: down
+
+classes: {
+  station: {
+    style: {
+      fill: "#eef2ff"
+      stroke: "#4f46e5"
+      border-radius: 8
+      font-size: 20
+    }
+  }
+  finish: {
+    style: {
+      fill: "#dcfce7"
+      stroke: "#16a34a"
+      border-radius: 8
+      font-size: 20
+    }
+  }
+  gate: {
+    style: {
+      font-size: 20
+      font-color: "#b45309"
+      bold: true
+      italic: false
+    }
+  }
+}
+
+local: On your machine {
+  grid-rows: 1
+  horizontal-gap: 260
+  style.font-size: 24
+  change: Change made {class: station}
+  commit: Committed, reviewed and fixed {class: station}
+  change -> commit: G1 Commit {class: gate}
+}
+
+github: On GitHub {
+  grid-rows: 1
+  horizontal-gap: 260
+  style.font-size: 24
+  pr: Pull request green {class: station}
+  merged: Merged to main {class: finish}
+  pr -> merged: G3 Merge {class: gate}
+}
+
+local -> github: G2 Pull request {class: gate}
