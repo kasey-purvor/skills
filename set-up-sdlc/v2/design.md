@@ -1,6 +1,6 @@
 # Version 2 of the agent setup: the design
 
-Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). This is the one document that says what version 2 is.
+Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). On 27 November it was brought up to date for the builder definition (DEV-20). This is the one document that says what version 2 is.
 
 It says what the setup should look like. It does not say what to do next: the list of work, and its tickets, come from comparing this with what exists today.
 
@@ -68,7 +68,7 @@ These stay as written in every repo, because shared pieces rely on them. The hou
 Two pieces have drafted text. Kasey agreed the first form of each on 25 November. Each is put to him again, word for word, at the step where it lands:
 
 - **The tickets section.** The text is in `agents-tickets.md` in this folder. That file holds wording, and is not a place where tickets are filed. He approved the text on 26 November, and it went into Org Assist's `AGENTS.md` that day, in pull request 22.
-- **The builder's lines on briefs and tickets.** The text is in `builder-ticket-lines.md` in this folder. They go in the builder definition.
+- **The builder's lines on briefs and tickets.** The text is in `builder-ticket-lines.md` in this folder. They go in the builder definition. They went in on 27 November (DEV-20), after he was shown them again: "OK, yeah, those three things are OK."
 
 What happens to four lines of Org Assist's `AGENTS.md` (line numbers on 26 November):
 
@@ -152,7 +152,7 @@ Agents do not edit a skill unless he has asked for that edit. Kasey, 26 November
 
 ### Agent definitions
 
-- **The builder.** Holds only what is special to a builder, and loses what `AGENTS.md` already gives it. It takes its work from the ticket, and its handbook topics from the ticket and from the brief. It keeps its rules on when to stop, and on committing only with Kasey's authorisation. Its list of context files to read stays until subagents are given the context some other way **(not yet confirmed)**.
+- **The builder.** Holds only what is special to a builder, and loses what `AGENTS.md` already gives it. It takes its work from the ticket, and its handbook topics from the ticket and from the brief. It keeps its rules on when to stop, and on committing only with Kasey's authorisation. Its list of context files to read stays until subagents are given the context some other way (DEV-24). Kasey, 27 November, on when the list comes out: "If it's just a question of when we do changes that will be done, I don't care. You just need to keep track of it." Done on 27 November (DEV-20): the definition went from 1,313 words to 893.
 - **The code reviewer.** Short already. One of its lines partly repeats `AGENTS.md`; that part goes, and the rest of the line stays.
 
 ### The hooks the setup relies on
@@ -245,7 +245,7 @@ The work is tracked in the Linear Dev team, under the SDLC project, as stream DE
 
 The order is the agent's to choose. Kasey, 26 November: "Yes, you choose." The steps, one ticket to a step, are on the stream ticket, DEV-35. On 26 November the `linear` skill was moved up to step 3, so that the skill and `AGENTS.md` disagree about the statuses for as short a time as possible. The reasoning behind the order **(the agent's)**:
 
-- **The core lands first.** A rule is added to `AGENTS.md`, and merged, before it is taken out of a shared piece. The skills are one folder used by every session, so an edit there takes effect at once.
+- **The core lands first.** A rule is added to `AGENTS.md`, and merged, before it is taken out of a shared piece. The skills are one folder used by every session, so an edit there takes effect at once. An agent definition is different. A running session hands its subagents the definition, and the `AGENTS.md`, that it loaded when it started or was last resumed. On 27 November a builder sent eight minutes after both had changed on disk was given the old ones. So a change to either reaches builders only from sessions started after it.
 - **The other sessions in the repo are told when it merges.** A session keeps the `AGENTS.md` it started with until it restarts or compacts.
 - **Then the shared pieces**, the two pieces about context after the rest. On 25 November he said of the context work "We can do last". It is not clear which of the two he meant, and both come late. Within the context files, the formats move into the domain document before the grill skill is trimmed **(not yet confirmed)**.
 - **The setup skill after those**, once the core has settled, and the leftovers at the very end.
@@ -305,7 +305,7 @@ These came from the evidence check, from the cold read, or were proposed to him.
 1. **No longer arises.** That the Linear team setting changes at the same moment as the rule in `AGENTS.md`. Linear is left for later.
 2. **Confirmed.** An ADR change's wording reaches a builder on the ticket or plan, not in the brief. His words, 25 November: "apart from ADRs when they've been previously approved by a plan".
 3. **Open: step 9, DEV-25.** The formats move into the domain document before the grill skill is trimmed.
-4. **Open: steps 4 and 5, DEV-20 and DEV-21.** The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context.
+4. **Settled, 27 November.** The builder's and the ticket reviewer's lists of context files to read stay until subagents are given the context (DEV-24). Asked about the builder's list, he said it is only a question of when: "If it's just a question of when we do changes that will be done, I don't care. You just need to keep track of it." That the same covers the reviewer's list is the agent's reading.
 5. **Open: step 7, DEV-23.** `handoff` and the wrap-up defer to the repo on adding to a pushed pull request.
 6. **Open: step 5, DEV-21.** The throwaway-copy method goes into both files the reviewers read.
 7. **Settled.** The revised rows of the tickets section.
@@ -334,6 +334,7 @@ The drafted texts are put to him word for word when they land: the tickets secti
 - **Briefs.** 1 of 15 builder briefs named a handbook topic. 9 of 15 restated rules the builder already had.
 - **Handbook topics, tested 26 November.** Six Opus builders built one small ticket whose `Standards:` line named two topics, under three wordings. All six read both topics whole before writing code. Only the strict wording produced reports saying how each topic was used.
 - **Handbook topics, in real builds.** Where a ticket carried a `Standards:` line (ORG-3 and ORG-4), the builders read every topic on it whole, though no brief named any. The builders that read none had no ticket.
+- **The builder's dry run, 27 November.** One builder, spawned with a name from a session started after the definition was edited, built a throwaway ticket. It loaded its three skills itself. It read the ticket's description and comments, and three handbook topics whole, before any code: two from the ticket's `Standards:` line and one from its brief. It moved the ticket to In Progress, recorded its decisions and its test evidence on it, and ran the full local check, none of which its definition tells it to do any more. It made eight commits, with no credit to an AI, and pushed nothing.
 - **Linear's delay, 26 November.** A new comment was missing from six reads made 34 to 56 seconds after it was posted. A status change read as unchanged for between one and two minutes, and the tool's own reply showed the old status.
 - **Linear on the OrgAssist team, 26 November.** See "Linear settings" above.
 - **The evidence check, 25 November.** Three subagents checked 100 or so claims about where each rule is written. 91 held, and the rest were corrected.
@@ -348,6 +349,8 @@ The drafted texts are put to him word for word when they land: the tickets secti
 - Before each step of the stream, give him an overview in the same shape every time: a little history, why it matters, what will be done in broad strokes, the files that change, the questions for him, and what he is shown afterwards. After the step, stop and show him what changed.
 - Use a table only where every row fits its columns. Never number two lists from 1 in the same message: he answers by number.
 - Use no shorthand he has not been given, such as a correction's letter and number. Say "topics" for the handbook's files, never "chapters".
+- Do not put to him a question that is only about when an agreed change is made. Settle it and keep track of it on the ticket. His words, 27 November: "If it's just a question of when we do changes that will be done, I don't care. You just need to keep track of it."
+- To test an edited agent definition, send the subagent from a session started after the edit. A fresh interactive session on a private tmux server does it. The subagent's record holds the instructions it was given, in its `prompt_snapshot` records, so read them before trusting the run.
 
 ## 12. Where the rest is
 
