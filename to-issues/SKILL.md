@@ -17,7 +17,7 @@ Work from whatever is already in the conversation. If the user passes an issue r
 
 ### 2. Explore the codebase (optional)
 
-If you have not already explored the codebase, do so to understand the current state. Issue titles and descriptions should use the project's domain-glossary vocabulary and respect ADRs in the area you're touching.
+If you have not already explored the codebase, do so to understand the current state.
 
 ### 3. Draft vertical slices
 

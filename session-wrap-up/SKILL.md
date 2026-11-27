@@ -1,12 +1,12 @@
 ---
 name: session-wrap-up
-description: Review a session's transcript for worthwhile, durable decisions, traps and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
+description: Review a session's transcript for worthwhile, durable rulings, traps and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
 argument-hint: "Optional: 'skill edits' to also look for corrections to skills"
 ---
 
 # Session wrap-up
 
-Preserve only what will materially help future work: durable decisions, non-obvious traps, and lines in the repo's instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt. The human says yes or no to each qualifying line. Nothing is written without a yes.
+Preserve only what will materially help future work: durable rulings, non-obvious traps, and lines in the repo's instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt.
 
 ## When
 
@@ -52,7 +52,7 @@ Near the top, tool errors seen more than once are counted across every transcrip
 
 For each one, say what happened in plain words and which moment in the session it came from (the timestamp, or the human's own words).
 
-1. **Decisions the human made that are settled.** The human's words, not an agent's suggestion that nobody answered.
+1. **Rulings: what the human decided that later work must follow.** The human's words, not an agent's suggestion that nobody answered.
 2. **Traps that cost time in this repo:** a hook that bit, a flaky test, a command that must run from a certain place.
 3. **Traps in a tool or a machine:** Claude Code, Codex, Linear, a scraping or search service, git and GitHub, the machines.
 4. **Instruction gaps or errors in the repo:** instructions in the repo's own files that this session demonstrated were missing, ambiguous or wrong. A gap in a skill is not a candidate unless the human asked for skill edits (see "Skill edits, only when asked").
@@ -66,25 +66,29 @@ Builders report their traps at the end of their final reports (what bit, the fix
 An observation earns a proposal only if it adds specific, durable information that changes a future decision or prevents a concrete failure, and fits the destination's purpose. Being applicable across repos is not enough.
 
 - Skip ordinary competence advice, routine agent inattention, session narratives, and reminders to follow existing instructions. Do not turn every mistake into a new rule.
-- Keep ticket status, completion evidence and ticket-specific decisions in the tracker. Promote a decision only when it establishes an enduring repo policy or domain rule that is missing from the repo docs.
+- Keep ticket status, completion evidence and ticket-specific decisions in the tracker. A ruling earns a line only when it establishes an enduring repo policy or domain rule that is missing from the repo docs, or when it settles a review finding that a reviewer could raise again on another change. Give the second kind the tag `review`.
 - Repo pitfalls must describe a specific repo constraint or trap and a verified way to avoid it.
 - For a trap line in the handbook's `topics/pitfalls.md` (traps in shared tools and machines), require a specific, observed tool or machine behaviour, its trigger and consequence, and an actionable workaround useful across repos. General workflow advice such as "check linked evidence" does not qualify. A demonstrated hidden tool constraint can qualify on its first occurrence.
 - Check existing guidance before proposing an addition. Do not rephrase what is already covered or move a rejected proposal elsewhere just to retain it. Uncertain value is a reason to omit it, not to ask the human to filter it.
 
 ## Check what is already there
 
-Read `docs/decisions.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill).
+Read `docs/rulings.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill).
 
-- A decision an ADR already holds: skip it.
-- The same qualifying trap again: propose bumping its `seen` count, not a new line.
-- A decision that reverses an earlier line: propose filling in `superseded by:` on the old line, as well as the new line.
-- An existing trap line whose trap this session shows is now fixed at the source (a hook, a script, a preflight step): propose deleting it. The human says yes or no to each deletion, as to any line. List any others that look ready for the same ending, so the files shrink. Only a line that carries `seen:` may be deleted. A decision is never deleted, only superseded.
+Then look for these four cases. For each, propose what the repo's `docs/agents/domain.md` rules (for a handbook line, what the top of `topics/pitfalls.md` rules):
+
+- a ruling an ADR already holds;
+- the same qualifying trap again;
+- a ruling that reverses an earlier line;
+- an existing trap line whose trap this session shows is now fixed at the source (a hook, a script, a preflight step).
+
+List any other trap lines that look ready for deletion, so the files shrink. Only a line that carries `seen:` may be deleted.
 
 ## Route
 
 | Found                                                                     | Goes to                                                                                              |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A decision                                                                | `docs/decisions.md`. If it passes the ADR test (hard to reverse, surprising without context, the result of a real trade-off), offer an architecture decision record (ADR) instead |
+| A ruling                                                                  | `docs/rulings.md`. If it passes the ADR test in the repo's `docs/agents/domain.md` (the `docs/adr/` row of its table of files), offer an architecture decision record (ADR) instead |
 | A qualifying repo-specific constraint or trap                             | `docs/pitfalls.md`                                                                                   |
 | A qualifying trap in a shared tool or machine                             | the handbook's `topics/pitfalls.md`, under its tool's heading                                            |
 | A wrong instruction in the repo                                           | a proposed edit to that file                                                                         |
@@ -101,11 +105,11 @@ When the human asked for skill edits on invoking this skill, in any words, add o
 
 ## Ask, line by line
 
-Only if proposals survive selection, send one short message, grouped by destination. Each item is a proposed line in the shape `docs/agents/domain.md` gives, a targeted instruction edit, or a proposed deletion, numbered so the human can answer "1 yes, 2 no…". Give each proposed line its tags: use tags already in that file before making a new one. The part of the line before its first named field must make sense by itself, because that part is all a new session is shown. Put any detail beneath the line, indented, not on it. State what useful new information each adds and why it belongs there. Write it in plain English and gloss every ticket id and file name the first time. Nothing is written without a yes, and anything the human declines is dropped.
+Only if proposals survive selection, send one short message, grouped by destination. Each item is a proposed line in the shape `docs/agents/domain.md` gives, a targeted instruction edit, or a proposed deletion, numbered so the human can answer "1 yes, 2 no…". That document rules on a line's tags, its headline and where its detail goes. State what useful new information each adds and why it belongs there. Write it in plain English and gloss every ticket id and file name the first time. Anything the human declines is dropped.
 
 ## Write
 
-- **Repo changes** (decisions, pitfalls, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes.
+- **Repo changes** (rulings, pitfalls, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes.
 - **Handbook lines, and any skill edits the human asked for,** land as one change in the skills repo (`~/.agents/skills`). Leave it uncommitted: the human commits and pushes it from their own profile.
 
 ## Never copy a secret

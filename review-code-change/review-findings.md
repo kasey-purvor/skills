@@ -6,9 +6,10 @@ These apply to any code review, in a stream or on a lone ticket.
 
 1. **Fixed.** In the same change, before it merges, or in a sweep before the stream closes. A finding outside the diff but inside the stream's area is still the stream's to fix. A real defect in code the change introduces is normally fixed before it merges.
 2. **Dropped by you.** A non-security finding that is trivial, or that proves wrong when checked against the code, can be dropped without asking. Record one line saying what it was and why.
-3. **Settled by the human.** For anything else left unfixed, suggest a ticket or dropping it, with your reason. They decide.
+3. **Covered by a ruling.** The human has already ruled on the point: a line tagged `review` in the repo's rulings file (`docs/rulings.md`) covers it. Do what the ruling says, which is to fix the finding or to drop it, and name the ruling. Do not ask again.
+4. **Settled by the human.** For anything else left unfixed, suggest a ticket or dropping it, with your reason. They decide.
 
-Raise a security finding with the human as soon as it is found, and don't drop one yourself.
+Raise a security finding with the human as soon as it is found, and don't drop one yourself. If a ruling covers it, follow the ruling and do not ask again, but tell the human at once that it came up, with the ruling named.
 
 - **A ticket** is for work the human would plausibly schedule on its own merit. It gets the `review` label and goes in the epic it fits, or in the team with no project if none fits.
 
@@ -34,6 +35,9 @@ The human gets this format, so they don't have to ask for the explanation or you
 ### Fixed (3)
 - Missing null check on the officer name: fixed in this change.
 - ...
+
+### Covered by a ruling (1)
+- No test for the plain getters on `Officer`: dropped, as you ruled on 2026-11-12 (`review`): a plain getter needs no test.
 
 ### Dropped (1)
 - Rename `tmp` to `buffer` in the parser: dropped, a style preference with no effect on behaviour.

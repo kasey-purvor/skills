@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md and ADRs as decisions crystallise). Use when user wants to stress-test a plan against their project's language and documented decisions.
+description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md and ADRs as decisions crystallise). Use when user wants to stress-test a plan against their project's language and documented rulings.
 ---
 
 <what-to-do>
@@ -30,7 +30,7 @@ Most repos have a single context:
 │   ├── adr/
 │   │   ├── 0001-event-sourced-orders.md
 │   │   └── 0002-postgres-for-write-model.md
-│   └── decisions.md
+│   └── rulings.md
 └── src/
 ```
 
@@ -40,30 +40,30 @@ If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The ma
 /
 ├── CONTEXT-MAP.md
 ├── docs/
-│   ├── adr/                          ← system-wide decisions
-│   └── decisions.md                  ← one at the repo root, never per context
+│   ├── adr/                          ← system-wide rulings
+│   └── rulings.md                    ← one at the repo root, never per context
 ├── src/
 │   ├── ordering/
 │   │   ├── CONTEXT.md
-│   │   └── docs/adr/                 ← context-specific decisions
+│   │   └── docs/adr/                 ← context-specific rulings
 │   └── billing/
 │       ├── CONTEXT.md
 │       └── docs/adr/
 ```
 
-Setup creates these files. If one is missing, tell the human and suggest running the `set-up-sdlc` skill. Do not create it yourself. Who may write each file, and when, is in the repo's `docs/agents/domain.md`; every change needs the human's yes.
+Setup creates these files. If one is missing, tell the human and suggest running the `set-up-sdlc` skill. Do not create it yourself. Who may write each file, and when, is in the repo's `docs/agents/domain.md`.
 
 ## During the session
 
 ### Challenge against the standards
 
-One lens among the practices here — the grilling stays a broad design conversation, not a handbook compliance check. Early in the session, invoke the `dev-standards-handbook` skill and note which chapters the plan touches; when a decision lands in a chapter's territory, bring what it says into the discussion at a rigor matching the app's actual context. When the plan proposes a new module or reshapes how code is split, `topics/module-design.md` is worth its own challenge — apply the deletion test to each proposed module and ask what its interface hides. Raise gaps as questions, not verdicts, and keep grilling everything the handbook has nothing to say about.
+One lens among the practices here — the grilling stays a broad design conversation, not a handbook compliance check. Early in the session, invoke the `dev-standards-handbook` skill and note which topics the plan touches; when a decision lands in a topic's territory, bring what it says into the discussion at a rigor matching the app's actual context. When the plan proposes a new module or reshapes how code is split, `topics/module-design.md` is worth its own challenge — apply the deletion test to each proposed module and ask what its interface hides. Raise gaps as questions, not verdicts, and keep grilling everything the handbook has nothing to say about.
 
 ### Challenge against the glossary
 
 When the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
 
-When the plan goes against a line in `docs/decisions.md`, name it and ask whether it is being reversed.
+When the plan goes against a line in `docs/rulings.md`, name it and ask whether it is being reversed.
 
 ### Sharpen fuzzy language
 
@@ -79,16 +79,14 @@ When the user states how something works, check whether the code agrees. If you 
 
 ### Update CONTEXT.md inline
 
-When a term is resolved, propose its `CONTEXT.md` entry to the human right there and write it on their yes. Don't batch these up. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md).
-
-`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+When a term is resolved, propose its `CONTEXT.md` entry to the human right there and write it on their yes. Don't batch these up. Write it in the shape the repo's `docs/agents/domain.md` gives under "The vocabulary"; [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md) says how to choose and word a term.
 
 ### Offer ADRs sparingly
 
-Offer an ADR only for a ruling that passes the test in the repo's `docs/agents/domain.md`: hard to reverse, surprising without its reason, and a real choice between options. If any of the three is missing, skip it. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+Offer an ADR only for a ruling that passes the ADR test in the repo's `docs/agents/domain.md` (the `docs/adr/` row of its table of files). If it fails any part of that test, skip it. Write the file in the shape that document gives under "ADRs"; [ADR-FORMAT.md](./ADR-FORMAT.md) says more on when to offer one, and what qualifies.
 
-### Decisions that don't earn an ADR
+### Rulings that don't earn an ADR
 
-A decision the user made that fails the ADR test is still a decision. Record it on the ticket. It is not written to `docs/decisions.md` here: the repo's `docs/agents/domain.md` says how a line gets there.
+A ruling the user made that fails the ADR test is still a ruling. Record it on the ticket. It is not written to `docs/rulings.md` here: the repo's `docs/agents/domain.md` says how a line gets there.
 
 </supporting-info>
