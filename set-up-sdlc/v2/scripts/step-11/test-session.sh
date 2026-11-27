@@ -25,7 +25,7 @@ BUSY='esc to interrupt'                              # on the screen while the s
 ASKING='Do you want to|\(y/n\)|❯ 1\. |1\. Yes|usage limit|limit reached|trust this folder'
 
 tm() { tmux -L "$NAME" "$@"; }
-# The screen with the blank lines at its foot left off: a pane is 50 rows tall whatever it holds.
+# The screen with the blank lines at its foot left off: a pane is 150 rows tall whatever it holds.
 screen() {
   tm capture-pane -p -S -"${1:-60}" -t "$PANE" 2>/dev/null | sed -e 's/[[:space:]]*$//' |
     awk '{ line[NR] = $0 } /[^[:space:]]/ { last = NR } END { for (i = 1; i <= last; i++) print line[i] }'
@@ -39,7 +39,7 @@ start_server() { # <folder> <command...>
   done < <(env | sed -n 's/^\(CLAUDE[A-Z_0-9]*\)=.*/\1/p')
   tm kill-server 2>/dev/null
   env "${unset_args[@]}" -u TMUX -u TMUX_PANE TERM=xterm-256color \
-    tmux -L "$NAME" -f /dev/null new-session -d -s "$PANE" -x 200 -y 50 -c "$folder" "$@"
+    tmux -L "$NAME" -f /dev/null new-session -d -s "$PANE" -x 200 -y 150 -c "$folder" "$@"
   tm set-option -t "$PANE" history-limit 50000 >/dev/null 2>&1
 }
 

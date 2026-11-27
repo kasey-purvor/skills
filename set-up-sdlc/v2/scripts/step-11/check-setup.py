@@ -7,7 +7,9 @@ each section of the repo's AGENTS.md that the demo marks "keep" with the demo's 
 
   keep as written                   the section's text must be the demo's, word for word
   keep, with this repo's values     the same, with anything at all where the demo has {{...}}
-  the six house rules relied on     each row must be there word for word
+  the six house rules something     reported as DIFF when a row is not the demo's, word for word.
+  else leans on                     House rules are the repo's own, so this is never a fault by
+                                    itself: the change must trace to the owner's yes
   a kept paragraph or line          must be there word for word
 
 A section that is the repo's own is only reported as there or not there.
