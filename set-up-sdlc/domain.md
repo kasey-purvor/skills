@@ -32,7 +32,7 @@ Nothing in these files is added, changed or removed until the human has said yes
 | `README.md` | The main agent, never a subagent | When what it describes changes. |
 | A new context file, notes file, planning document, log or folder for them | Nobody, without asking first | |
 
-There is one exception. When a ticket or plan the human approved carries the exact new wording of an ADR, a builder lands it unchanged, without asking again.
+There are two exceptions. When a ticket or plan the human approved carries the exact new wording of an ADR, a builder lands it unchanged, without asking again. And when a ticket changes a command the README gives, the main agent brings the README up to date in that ticket's change, without asking.
 
 A requirements document is written only when the human asks for one with `to-prd`. That request is the yes for that one file.
 

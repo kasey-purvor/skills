@@ -33,7 +33,7 @@ Choose checks from the affected requirements and handbook rather than extending 
 4. Inspect relevant console errors and failed requests produced during the journey. Distinguish reproduced, pre-existing and unresolved problems without exposing credentials or sensitive content.
 5. Capture important rendered states and **open and inspect the images**. Record actions and before/after outcomes supporting behavioural claims: a screenshot alone does not prove an interaction worked. Wait for observable settled conditions rather than arbitrary delays.
 
-Keep screenshots/traces local, and hand their paths to the coordinator with your report. Do not publish previews externally or commit evidence artifacts into the product repository.
+Screenshots and traces go on the ticket: none is left only on the machine. A verifier hands their paths to the coordinator with its report, and the coordinator puts them on the ticket. A builder checking its own change puts its own on the ticket, as its test evidence. Do not publish them anywhere else, and do not commit them into the product repository.
 
 Use existing tests or a small disposable browser driver when useful. Do not install Playwright planner/generator/healer agents, generate a new regression suite or auto-heal assertions in this workflow. Confirmed defects can go to a fixer following the ordinary TDD and regression-test requirements; those existing requirements still apply.
 
