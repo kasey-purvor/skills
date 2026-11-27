@@ -14,9 +14,11 @@ description: >-
 # Production Engineering Handbook
 
 Each chapter in `topics/` covers one concern, independent of any project: patterns,
-tradeoffs, common mistakes. This file is a **router**: it narrows the chapters to the few
-your task most likely needs. It is a starting point for your judgment, not a checklist.
-When the user points you at a specific chapter or concern, read it directly.
+tradeoffs, common mistakes. This file is a **router**: it narrows the topics to the few
+your task most likely needs. Treat it as a guideline and a starting point for your
+judgment, not a checklist and not a limit. **If in doubt, read more topics than you think
+you need:** one read and not needed costs little, and one needed and not read costs a fix
+round. When the user points you at a specific topic or concern, read it directly.
 
 ## First: calibrate rigor to the context
 
@@ -63,8 +65,8 @@ reasons, then proceed without waiting, whatever the task's size; ask it only abo
 uncertainty; dispatch a subagent only if your brief allows it. A session the user is talking
 to is never delegated work, even when it holds standing authority to dispatch reviews.
 
-- **Justify deviations.** Say why you pulled in a chapter the router didn't flag, or
-  skipped one it did. When you can't tell whether one applies, lean toward reading it.
+- **Justify what you skip.** Say why you skipped a topic the router flagged. Reading one
+  it did not flag needs no reason: when you can't tell whether one applies, read it.
 - **Don't assume — confirm.** Don't assume you've understood the task, or that the user
   knows the concepts and tradeoffs; explain them simply so they can judge your plan.
   Unsure what they want? Ask.
