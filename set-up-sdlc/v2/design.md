@@ -292,7 +292,7 @@ Each of these stands alone and does not hold up the rest.
 | Does the setup skill get the checking script? | Here |
 | Does the superpowers hook shrink or go? | Here |
 | The `stream` skill's small repeats | Here; to look at last |
-| The builder's description glosses a lane as "several tickets, one branch, one PR". It is a gloss in the line that says when to use a builder, and not a rule the builder follows. Does it go? | Step 10, DEV-24, when the definition is next edited |
+| The builder's description glosses a lane as "several tickets, one branch, one PR". It is a gloss in the line that says when to use a builder, and not a rule the builder follows. Does it go? | Step 9, which edits the definition next: it renames the decisions file there (DEV-37) |
 | A file of notes on Codex inside the superpowers skill says that in Codex's own app, where no branch is checked out, the agent commits its work. `AGENTS.md` forbids a commit with no branch checked out | Here; with the superpowers trims |
 | Links from one skill to another. A review counted 63, most of them not needed | Here |
 | `AGENTS.md` repeats itself in three places, and copies the domain document's table of files | Here; for when the example is made |
