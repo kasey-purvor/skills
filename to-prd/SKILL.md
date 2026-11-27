@@ -9,7 +9,7 @@ This skill takes the current conversation context and codebase understanding and
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the PRD, and respect any ADRs in the area you're touching.
 
-2. Invoke the `dev-standards-handbook` skill and use its router to decide which chapters apply to this feature. These get recorded in the PRD's **Applicable Standards** section so `/to-issues` can carry them onto each issue and implementing agents can reload them. This comes before the module sketch because a flagged chapter can change which modules you propose (e.g. multi-tenant-isolation puts tenant filtering in a scoped data layer; schema-evolution may make a migration its own piece of work).
+2. Invoke the `dev-standards-handbook` skill and use its router to decide which topics apply to this feature. These get recorded in the PRD's **Applicable Standards** section so `/to-issues` can carry them onto each issue and implementing agents can reload them. This comes before the module sketch because a flagged topic can change which modules you propose (e.g. multi-tenant-isolation puts tenant filtering in a scoped data layer; schema-evolution may make a migration its own piece of work).
 
 3. Sketch out the major modules you will need to build or modify. Actively look for opportunities to extract **deep modules** that can be tested in isolation — a lot of behaviour hidden behind a small interface. Before proposing any module, read `topics/module-design.md` in the `dev-standards-handbook` skill and design to it: answer its "Before Proposing a Module" questions, apply the deletion test to every proposed module, and sketch the interface twice before committing.
 
@@ -59,13 +59,13 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 ## Applicable Standards
 
-The `dev-standards-handbook` chapters that apply to this feature (from step 2), one line each on what it governs here. Example:
+The `dev-standards-handbook` topics that apply to this feature (from step 2), one line each on what it governs here. Example:
 
 - `module-design` — the two new modules proposed under Implementation Decisions
 - `api-design` — the new endpoints' response shapes
 - `schema-evolution` — the migration adding the invite-quota column
 
-`/to-issues` carries these onto each issue; implementing agents reload the named chapters rather than working from the PRD alone.
+`/to-issues` carries these onto each issue; implementing agents reload the named topics rather than working from the PRD alone.
 
 ## Testing Decisions
 

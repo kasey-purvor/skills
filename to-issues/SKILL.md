@@ -21,7 +21,7 @@ If you have not already explored the codebase, do so to understand the current s
 
 ### 3. Draft vertical slices
 
-**CRITICAL** For all work regarding code you must load the /dev-standards-handbook skill & its Pitfalls chapter (`topics/pitfalls.md`).
+**CRITICAL** For all work regarding code you must load the /dev-standards-handbook skill.
 
 Break the plan into **tracer-bullet** issues. Each issue is a thin vertical slice that cuts through ALL integration layers end-to-end (schema, API, UI, tests), NOT a horizontal slice of one layer.
 
@@ -52,20 +52,18 @@ Iterate until the user approves. Then confirm you have the inputs for the **Tick
 For each approved slice, publish a Linear issue:
 
 - **Body:** the **Ticket body** template from the `linear` skill (TL;DR / Goal / Scope / Acceptance criteria / Verification). Don't redefine it here.
-- **Standards line:** directly after the ticket body (where the universal frame below places it), add `Standards: <chapters>` naming the `dev-standards-handbook` chapters relevant to *this slice* — taken from the PRD's **Applicable Standards** section if the source is a PRD, otherwise chosen via the handbook's router. Only the chapters this slice actually touches, not the whole feature's list. Implementing agents reload the named chapters before starting.
+- **Standards line:** the template's last line. Name the `dev-standards-handbook` topics relevant to *this slice* — taken from the PRD's **Applicable Standards** section if the source is a PRD, otherwise chosen via the handbook's router. Only the topics this slice actually touches, not the whole feature's list.
 - **Labels:** `type/*`, `quality/scoped`, and `ai-added` (these tickets are agent-created).
 - **Project (epic):** home each slice in the epic it advances — these are `quality/scoped`, so `linear` Convention #9's strong default applies. Ask if the epic isn't obvious. (The team comes from the repo's agent instructions.)
 - **Parent:** if the source was an existing issue, link each slice to it natively via `parentId` (`linear` skill, *Sub-issues*) — not a body section; Linear renders the link itself.
-- **State: Backlog** — well-defined but not yet scheduled. Promotion to Todo (scheduling) and `quality/audited` (the pre-work re-audit) are separate, later steps — `/to-issues` does not do them.
+- **State:** Backlog.
 
 Publish in dependency order (blockers first) so you can reference real issue ids in the "Blocked by" field.
 
 All slices sit inside the universal frame:
 
 <universal-frame>
-## <ticket body — see the `linear` skill>
-
-Standards: <the dev-standards-handbook chapters this slice touches>
+## <ticket body — see the `linear` skill; its last line is the `Standards:` line>
 
 ## Blocked by
 
