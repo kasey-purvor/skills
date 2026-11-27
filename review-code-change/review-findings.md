@@ -4,7 +4,7 @@ These apply to any code review, in a stream or on a lone ticket.
 
 ## What happens to a finding
 
-1. **Fixed.** In the same pull request, or in a sweep before the stream closes. A finding outside the diff but inside the stream's area is still the stream's to fix. A real defect in code the pull request introduces is normally fixed before it merges.
+1. **Fixed.** In the same change, before it merges, or in a sweep before the stream closes. A finding outside the diff but inside the stream's area is still the stream's to fix. A real defect in code the change introduces is normally fixed before it merges.
 2. **Dropped by you.** A non-security finding that is trivial, or that proves wrong when checked against the code, can be dropped without asking. Record one line saying what it was and why.
 3. **Settled by the human.** For anything else left unfixed, suggest a ticket or dropping it, with your reason. They decide.
 
@@ -19,7 +19,7 @@ A reviewer subagent gives the orchestrator one ranked list: for each finding, wh
 The human gets this format, so they don't have to ask for the explanation or your judgement. Put what needs them first.
 
 ```markdown
-## Review findings: VAN-160 (pull request #101)
+## Review findings: VAN-160
 
 ### Needs your call (2)
 1. **The search endpoint has no rate limit.**
@@ -32,7 +32,7 @@ The human gets this format, so they don't have to ask for the explanation or you
    - I suggest: dropping it. It is tidiness only, and nothing depends on it.
 
 ### Fixed (3)
-- Missing null check on the officer name: fixed in this pull request.
+- Missing null check on the officer name: fixed in this change.
 - ...
 
 ### Dropped (1)
