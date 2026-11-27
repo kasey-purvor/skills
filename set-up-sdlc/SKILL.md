@@ -23,7 +23,7 @@ Read the demo with its notes, and the domain document. Look at the repo. Then ta
 
 - The demo's first note says how to read the rest. A section marked "keep" is copied, with this repo's values in place of the ones in double braces. Everything else is this repo's own choice: there the demo shows what one repo agreed, and nothing more.
 - There are no steps for the conversation. How it goes depends on the repo and on its owner. A new repo may follow the demo closely. One that already has code keeps its own ways wherever they do not loosen a rule the demo states.
-- Everything a setup writes is a context file, so the domain document's rule holds from the first line: nothing is written until the owner has said yes to it.
+- What a setup writes are context files, so the domain document's rule holds from the first line: nothing goes into one until the owner has said yes to it.
 - A setup writes only inside the repo. It changes no shared skill, no hook and nobody's global instructions.
 
 ## Three rules
@@ -38,7 +38,7 @@ Read the demo with its notes, and the domain document. Look at the repo. Then ta
 - **`docs/agents/domain.md`**, identical to [domain.md](./domain.md).
 - **The context files:** `CONTEXT.md`, `docs/rulings.md`, `docs/pitfalls.md`, and the folders `docs/adr/` and `docs/PRD/`. Each is copied from [placeholders/](./placeholders/) where the repo has none. One the repo already has is left as it is.
 - **A `.claude/worktrees/` folder**, kept out of git. The write guard acts only in a repo that has one.
-- **The four hooks the setup relies on,** registered on the machine: the orient gate (`orient-gate.sh`), the write guard (`write-guard.sh`), the worktree guard (`worktree-guard.sh`) and the context hook (`context-inject.py`). They belong to the machine and not to the repo. If one is missing, tell the owner: a setup does not install it.
+- **The four hooks the setup relies on,** registered in Claude Code's settings on the machine: the orient gate (`orient-gate.sh`), the write guard (`write-guard.sh`), the worktree guard (`worktree-guard.sh`) and the context hook (`context-inject.py`). They belong to the machine and not to the repo. If one is missing, tell the owner: a setup does not install it.
 
 ## Recommendations
 
