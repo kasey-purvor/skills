@@ -9,6 +9,8 @@ Day-to-day operational skill for the team's Linear workspace. Loaded on any Line
 
 **The workspace is organized `team = product`, `project = epic`.** Each repo maps to exactly one product **team** (`repo = team` — a fixed, one-time binding); a **project** is a delivery epic within that team. Team name + issue prefix are per-repo — read them from the repo's agent instructions. Examples below use `CLO-123` illustratively.
 
+**Who may change what on a ticket, and when, is not in this skill.** It is in the repo's `AGENTS.md`, under Tickets. This skill holds how the Linear tools work, and the workspace's own conventions.
+
 ## Cheat sheet
 
 ### Statuses (in workflow order)
@@ -16,11 +18,11 @@ Day-to-day operational skill for the team's Linear workspace. Loaded on any Line
 | Status | Category | When |
 |---|---|---|
 | Triage | triage | Native landing for externally-filed issues; agents create into Backlog |
-| Backlog | backlog | Where agent-created tickets land (scoped or not); awaits your go |
+| Backlog | backlog | Where agent-created tickets land (scoped or not), and wait to be started |
 | Todo | unstarted | Greenlit to start — momentary; agent sets it at pickup, then starts |
-| In Progress | started | Active work; PR branch cut |
-| In Review | started | PR open, awaiting review or CI |
-| Done | completed | Shipped — PR merged |
+| In Progress | started | Everything before In Review: the build, local testing, the reviews and the pull request |
+| In Review | started | Deployed to the nearest thing to production, and waiting to be tested there. The repo's `AGENTS.md` says which environment that is |
+| Done | completed | Tested there |
 | Canceled | canceled | Won't do |
 | Duplicate | duplicate | Auto-applied when `duplicateOf` is set |
 
@@ -37,7 +39,7 @@ Day-to-day operational skill for the team's Linear workspace. Loaded on any Line
 | `review` | free-floating; the ticket came from a code review, whatever its size (see the `review-code-change` skill) |
 | `stream` | free-floating; marks a stream ticket, the parent ticket that records a stream (see the `stream` skill) |
 
-Mutex = mutually exclusive within a group; picking a second value drops the first. All labels live at **workspace level** — never pass `teamId`.
+Mutex = mutually exclusive within a group: Linear refuses a second value while the first is on the ticket, so swap them in one call (see *Update labels*). All labels live at **workspace level** — never pass `teamId`.
 
 **`review` and `stream` are not in every workspace yet.** `review` is the old `nit` label renamed; the personal workspace has both labels. In a workspace where `list_issue_labels` shows `nit` and no `review`, apply `nit` in its place, and do not rename or create labels there: tell the human instead.
 
@@ -50,30 +52,19 @@ Priority is the **native Linear Priority field**, set by humans only. It is deli
 3. **Comment before state change** — when moving to Done/Canceled, post a `save_comment` rationale *first*, then the `save_issue` state change.
 4. **Set `duplicateOf` — don't also set state.** Linear auto-transitions to Duplicate.
 5. **Spec changes edit the description, not comments.** Mid-flight enrichment, scope changes, AC amendments, and deviations all amend the description in place; a one-line breadcrumb comment can point at the change. The description is what every downstream reader sees — spec content kept only in comments is invisible to them. For what comments *are* for, see *Reading a ticket for action* below.
-6. **`quality/*` signals spec maturity, not schedule.** `drive-by` = an unscoped dump; `scoped` = has a real spec (see *Ticket body*); `audited` = re-audited and ready to pick up. It does **not** gate status — every ticket lands in Backlog regardless of `quality/*`, and scheduling (Backlog → Todo) is your call (see *Status lifecycle*).
-7. **`kickback/*` is human-only.** Agents never set or remove it — but must preserve it when updating other labels (replace-only API, see recipes).
+6. **`quality/*` signals spec maturity, not schedule.** `drive-by` = an unscoped dump; `scoped` = has a real spec (see *Ticket body*); `audited` = re-audited and ready to pick up. It does **not** gate status — every ticket lands in Backlog regardless of `quality/*`.
+7. **`kickback/*` is human-only.** Agents never set or remove it — and must preserve it when updating other labels: `addLabels` and `removeLabels` leave it alone, while `labels` replaces the whole set (see recipes).
 8. **Agents label their own tickets `ai-added`.** Any ticket an agent creates gets the free-floating `ai-added` label.
 9. **Every ticket homes in its team; homing in an epic (project) is the strong default.** The team is mandatory — it's simply where the ticket lives. Beyond that, **strongly prefer** the epic whose area the ticket touches — the cross-epic view is how work is navigated, and there is deliberately no junk-drawer project. **Exceptions, by judgment (not a hard gate):** a `quality/drive-by` ticket (too raw to know its epic) and a `review` ticket not clearly tied to any epic may sit projectless — home them once scoped / once the owning epic is clear. Review tickets usually *do* spring from an epic; place them there when they do. A **stream ticket** (label `stream`) is always projectless, because a stream may cross epics. A *scoped* ticket with no obvious epic → ask, don't invent a holding project.
 10. **Agent-created tickets are assigned to the operating human.** Pass `assignee: "me"` on creation — the MCP session is signed in as its human, so `"me"` resolves to Kasey on Kasey's machines and Ben on Ben's, with nothing hardcoded. Override only when explicitly told the ticket is for the other person (email works: `ben.ward@` / `kasey.purvor@thecloudassist.com`). Assignment is ownership, not attention — `kickback/*` (human-only) remains the attention hand-off.
 
 ## Status lifecycle
 
-Agents drive the **forward flow** of statuses; the **human decisions** are scheduling (Backlog → Todo) and cancellation (→ Canceled) — every move between them is agent bookkeeping. In order:
+Who moves a ticket to which status, and when, is in the repo's `AGENTS.md`, under Tickets. What is left here is Linear's own:
 
-| From → To | Trigger | Who |
-|---|---|---|
-| *(create)* → **Backlog** | any agent-created ticket, `scoped` or `drive-by` | agent — bookkeeping |
-| **Backlog → Todo** | you decide to do it (epic or standalone) | agent, **on your go** — never self-scheduled |
-| **Todo → In Progress** | work starts / branch cut | agent — bookkeeping |
-| **In Progress → In Review** | PR opened / review underway | agent — bookkeeping |
-| **In Review → Done** | PR merged | `Closes` auto-transitions *if it fires*; else the agent sets Done (Conv #3) |
-
-- **Two moves are your call: scheduling (Backlog → Todo) and cancellation (→ Canceled).** Every forward move between them follows mechanically from work already in motion — the agent keeps the tracker honest, it does not decide.
+- **A ticket an agent creates goes into Backlog**, whatever its `quality/*` label (Convention #6). Pass `state: "Backlog"` explicitly on create — a projectless ticket (e.g. a `drive-by`) would otherwise default to Triage natively (gotcha #24).
 - **Todo is a momentary green-light, not a staging queue** — set at pickup, the instant before starting; never ahead-of-time grooming.
-- **`quality/*` does not gate status** — everything lands in Backlog regardless of spec maturity; your go is what promotes it (Convention #6).
-- **Agents set `state: Backlog` explicitly on create** — a projectless ticket (e.g. a `drive-by`) would otherwise default to Triage natively (gotcha #13).
-- **`Canceled` (won't-do) is a human decision**, same gate as scheduling — comment first (Convention #3).
-- The **In Review** step may be handled by you *or* an agent (Playwright or otherwise); either way the ticket needs evidence (next section).
+- **Comment first** when moving a ticket to Done or Canceled (Convention #3).
 
 ## A ticket and its pull request
 
@@ -82,8 +73,8 @@ Five rules that hold in every repo:
 - **Re-audit a ticket before starting it, even one that looks ready.** Check it against *Ticket body*, fix the description in place, then mark it `quality/audited`.
 - **One branch, one pull request.** Several tickets may share it when they are small or land together.
 - **The pull request names every ticket it closes (`Closes <ID>`), and each ticket carries the pull request number.**
-- **Every ticket carries evidence that the work did what it claimed**, as a comment, with definitive proof also in the description; for example screenshots for a visible change, test output or a command's result for anything else. Upload files with the recipes below; never commit them to the repo.
-- **Record a decision, a change of scope or a blocker on the ticket when it happens, and before any handoff.** A change of scope amends the description (Convention #5). A decision or a blocker is a comment.
+- **Evidence that the work did what it claimed goes on the ticket as a comment**, with definitive proof also in the description; for example screenshots for a visible change, test output or a command's result for anything else. Upload files with the recipes below; never commit them to the repo.
+- **A change of scope amends the description (Convention #5). A decision or a blocker is a comment.**
 
 ## Review findings
 
@@ -92,7 +83,7 @@ What happens to a code-review finding (fix it, drop it, or suggest a ticket) is 
 ## Projects
 
 - **A project = a delivery epic** — a coherent outcome with an end (a phase/journey slice), not a category.
-- **Agents may create (open) and close projects.** Creating one is a planning-boundary act — do it deliberately for a real epic, not a catch-all and not reflexively mid-session. Closing = marking the epic Completed (or Canceled) when its work is done. This is a *permission*, not a chore: no completion-hygiene obligation, and the human can create/close projects too. (Ticket-status authority lives in *Status lifecycle* above.)
+- **Agents may create (open) and close projects.** Creating one is a planning-boundary act — do it deliberately for a real epic, not a catch-all and not reflexively mid-session. Closing = marking the epic Completed (or Canceled) when its work is done. This is a *permission*, not a chore: no completion-hygiene obligation, and the human can create/close projects too. (Who may change a ticket's status is in the repo's `AGENTS.md`.)
 - **Home every ticket in the epic whose area it touches** — review findings and post-completion bugs included (a finished epic still homes its trailing work). Strong default, not an absolute — see Convention #9 for the `drive-by`, loosely-related-`review` and stream-ticket exceptions. No obvious epic for a scoped ticket → ask (Convention #9); never create a holding project.
 
 ## Sub-issues (parent/child)
@@ -110,7 +101,7 @@ A **project (epic)** groups many *independent* tickets toward one outcome. A **p
 **Legitimate things comments contain** (and that downstream readers therefore need):
 
 - Implementer follow-up sweeps documenting scope-deferral decisions (e.g., "ran a value-level grep, found X / Y / Z, deferred them because…")
-- Code-review findings against an in-review ticket
+- Code-review findings
 - Blocker discussions (paired with a `blocked/*` label per *Blocked & kickback*)
 - Status updates ("implementation complete, awaiting review", "shipped in #142")
 - Post-merge notes (verification on staging, follow-up surprises)
@@ -121,8 +112,6 @@ A **project (epic)** groups many *independent* tickets toward one outcome. A **p
 - Enrichment of a thin spec into a scoped/audited spec — edits the description.
 - Scope changes, AC additions/removals, constraint changes — edit the description.
 - Spec deviations discovered during implementation — amend the description, then leave a breadcrumb comment if helpful.
-
-**When dispatching a subagent against a ticket, the orchestrator fetches both `get_issue` and `list_comments` and passes both into the briefing.** Do not assume the subagent will fetch comments itself unless explicitly instructed.
 
 ## Ticket body
 
@@ -160,9 +149,10 @@ How to prove it works. Exact command, URL, or observable result — never "make 
 When work is blocked, apply the relevant `blocked/*` label (`needs-decision` / `needs-info` / `blocked-by-work`) with a comment explaining the blocker; leave the issue in its current state. To resume: resolve the blocker, remove the `blocked/*` label.
 
 ```
-issue = get_issue({ id: "CLO-123" })   // fetch current labels first
 save_comment({ issueId: "CLO-123", body: "Blocked on: <specific question/decision>" })
-save_issue({ id: "CLO-123", labels: [...issue.labels.map(l => l.name), "needs-decision"] })
+save_issue({ id: "CLO-123", addLabels: ["needs-decision"] })
+// to resume, once the blocker is resolved
+save_issue({ id: "CLO-123", removeLabels: ["needs-decision"] })
 ```
 
 **Kickback is the human hand-off, not a blocker signal.** A human applies `kickback/for-ben` or `kickback/for-kasey` to grab that colleague's attention — for information, a review, or a decision. Agents never set it, and preserve it on label updates.
@@ -175,12 +165,14 @@ save_issue({ team: "<team>", title, description, project: "<project>", labels: [
 ```
 **Labels are sent as bare names** (`feature`, `scoped`) — the group is determined by each label's own `parent` field in Linear, not by passing a compound string like `"type/feature"`.
 
-### Update labels (replace-only — fetch first!)
-The MCP **overwrites** the label array. To add one without losing others:
+### Update labels (add or remove — never resend the set)
+`addLabels` and `removeLabels` change only the labels they name; every other label on the ticket stays:
 ```
-issue = get_issue({ id: "CLO-123" })
-save_issue({ id: "CLO-123", labels: [...issue.labels.map(l => l.name), "security"] })
+save_issue({ id: "CLO-123", addLabels: ["security"] })
+save_issue({ id: "CLO-123", removeLabels: ["needs-info"] })
+save_issue({ id: "CLO-123", removeLabels: ["scoped"], addLabels: ["audited"] })   // swap within a mutex group, in one call
 ```
+Linear refuses a second label from a mutex group while the first is still on the ticket (HTTP 400: "Only one label in a group can be applied to an issue"), so a swap removes the old value and adds the new one in the same call. `labels` replaces the whole set and drops whatever is left out, a human's `kickback/*` label included: keep it for create. Tried 2026-11-26.
 
 ### Close
 ```
@@ -192,13 +184,14 @@ save_issue({ id: "CLO-123", state: "Done" })  // or "Canceled"
 ```
 save_issue({ id: "CLO-123", duplicateOf: "CLO-90" })  // state auto-becomes Duplicate
 ```
+This also deletes the ticket's other links, and clearing `duplicateOf` does not bring them back (gotcha #7): read them first, and add any that still matter to the surviving ticket.
 
 ### Add a milestone, then attach an issue
 ```
 save_milestone({ project: "Project Name", name: "M1", targetDate: "2026-06-15" })
 save_issue({ id: "CLO-123", milestone: "M1" })   // accepts name OR id
 ```
-On create, `save_milestone` returns a stripped object (no `targetDate`/`description` when unset); on update it returns the full object. The issue response field is **`projectMilestone`** (not `milestone`).
+The reply shapes are gotchas #34 (`save_milestone`) and #32 (`projectMilestone` on the issue).
 
 ### Create a document (5 possible parents)
 ```
@@ -208,7 +201,7 @@ save_document({ title: "Team notes", team: "Team Name", content: "..." })
 save_document({ id: docId, content: "Updated..." })   // update: replaces the whole page
 save_document({ id: docId, patch: [{ op: "append", text: "\n- new line" }] })   // update: partial edit
 ```
-Exactly one parent: `project`, `issue`, `initiative`, `cycle`, or `team`. `content` is rewritten on save — bare issue refs (`CLO-123`) become issue-mention markup. Prefer `patch` (`replace`, `insert_before`, `insert_after`, `prepend`, `append`, `replace_range`) on a page other agents also write. Find a team's documents with `list_documents({ teamId })`. Whether to create a document at all is the `stream` skill's rule, not this one's.
+At most one parent: `project`, `issue`, `initiative`, `cycle`, or `team`; with none, pass `private: true` and the document is created in the signed-in user's private space (from the tool's description, 2026-11-26; not tried). `content` is rewritten on save — bare issue refs (`CLO-123`) become issue-mention markup. Prefer `patch` (`replace`, `insert_before`, `insert_after`, `prepend`, `append`, `replace_range`) on a page other agents also write, taking each anchor from a fresh `get_document` (gotcha #4). Find a team's documents with `list_documents({ teamId })`. Whether to create a document at all is the `stream` skill's rule, not this one's.
 
 ### Project status updates
 ```
@@ -227,107 +220,88 @@ The `prep.finalize` field literally returns the next tool name + pre-filled inpu
 
 ### Embed an image inline in a description (renders in-line, not just a panel attachment)
 
-For **visual evidence** — UI screenshots, before/after, stylistic changes — put the image *in the description body* so it renders automatically, instead of (or as well as) the attachments panel. Same 2-phase upload; the `assetUrl` doubles as the markdown image source.
+For **visual evidence** (screenshots, diagrams, before/after), put the image *in the description body*, where it is seen at a glance. Supplementary files (logs, larger artifacts) go in the attachments panel, and headline proof in both.
 ```
-issue = get_issue({ id: "CLO-123" })            // fetch the CURRENT description — there is NO append API
-prep  = prepare_attachment_upload({ issue: "CLO-123", filename, contentType, size })
+prep = prepare_file_upload({ filename, contentType, size })   // attaches nothing to the ticket (tried 2026-11-27)
 // PUT raw bytes to prep.uploadRequest.url with prep.uploadRequest.headers VERBATIM (60s expiry!)
 save_issue({ id: "CLO-123",
-  description: issue.description + "\n\n## Verification evidence\n\n![alt text](" + prep.assetUrl + ")" })
-// optional: also create_attachment_from_upload({ issue, assetUrl: prep.assetUrl }) to add the panel row too
+  patch: [{ op: "append", text: "\n\n## Verification evidence\n\n![alt text](" + prep.assetUrl + ")" }] })
 ```
 - **`![alt](url)` is an image; `[alt](url)` is a link** — the leading `!` is what makes it render inline.
-- **One upload, two homes.** The same `prep.assetUrl` works for both the inline embed AND `create_attachment_from_upload` — for headline proof (e.g. a UAT verification shot), do both from a single PUT.
-- **`save_issue` overwrites the whole description** (no append API) — fetch it first and concatenate, keeping real newlines. On save Linear **re-signs** the asset URL (`?signature=…`, short-lived) and **re-linkifies bare issue refs** (`CLO-123` → markup), so send bare refs, not `<issue …>` markup.
-- **Scoped per issue:** `prepare_attachment_upload` ties the asset to the `issue` you pass — re-upload (don't reuse an `assetUrl`) when embedding the same image into another ticket.
-
-**Inline vs panel:** inline for anything worth *seeing at a glance* (screenshots, diagrams, stylistic before/after); panel for supplementary files (logs, larger artifacts); both for headline verification evidence.
+- **One upload, two homes.** For headline proof, upload with `prepare_attachment_upload({ issue, … })` instead: its `assetUrl` serves both the description and `create_attachment_from_upload`, which adds the panel row.
+- **Add to a description with `patch`** (`append`, `prepend`, `replace`, `insert_before`, `insert_after`, `replace_range`; all tried 2026-11-27), which leaves the rest of it alone; passing `description` replaces the whole of it. Keep real newlines, and take each anchor from a fresh `get_issue` (gotcha #4).
+- **Only a Linear upload survives** in a description; an image from another website is dropped without a word (gotcha #14).
+- **It reads back as a `<linear-image>` tag** holding a signed link, not as `![]()`. To view it, see gotcha #13; after a later `patch`, the link may have expired (gotcha #15).
+- **Reusing an `assetUrl` on another ticket** worked in a comment (2026-11-27); in a description it was not tried.
 
 ### Threaded comment reply
 ```
 save_comment({ parentId: rootCommentId, body: "Reply..." })   // no issueId needed
 ```
-Replies inherit the root's entity automatically. `list_comments` returns the thread flat — `parentId` encodes nesting.
+Replies inherit the root's entity automatically. Always pass the root's id: threads are one level deep (gotcha #10). `list_comments` returns the thread flat, newest first (gotcha #12); `parentId` encodes nesting.
 
-## MCP capabilities (verified)
+## What the Linear tools cannot do
 
-Verified end-to-end against a live workspace on **2026-05-27**. This table is canonical for the tools it lists — defer to it before falling back to "the schema looks like…". When in doubt, the underlying tool exists for every ✅; a ❌ means it didn't exist as of the verification date — the staleness note below applies to ❌ cells too.
+The session's own tool list is always current, so this skill does not repeat it. What it lacks, checked against the 78 tools live on 2026-11-27:
 
-**Staleness note (2026-07-21):** the live server has since grown beyond this verified set (~47 tools live vs the 35 below — releases, status updates, agent skills are unlisted). Absence from this table means **unverified, not nonexistent** — re-verify before relying on an unlisted tool. Full matrix re-verification is parked as its own task.
-
-### Resource × operation matrix
-
-| Resource              | List | Get | Create | Update | Delete | Notes |
-|-----------------------|:----:|:---:|:------:|:------:|:------:|---|
-| Issues                | ✅   | ✅  | ✅     | ✅     | ❌     | `save_issue` does both (id present = update). No MCP delete. Sub-issues via `parentId`. |
-| Issue statuses        | ✅   | ✅  | ❌     | ❌     | ❌     | UI only — workflow config |
-| Issue labels          | ✅   | —   | ✅     | ✅     | ❌     | `save_issue_label` creates, and renames when given `id` (rename verified 2026-10-02); `retire_issue_label` stops new use; no delete |
-| Comments              | ✅   | —   | ✅     | ✅     | ✅     | `save_comment` overloaded. Threaded via `parentId`. |
-| Projects              | ✅   | ✅  | ✅     | ✅     | ❌     | "Cancel" via `state: "canceled"`; no MCP delete |
-| Project labels        | ✅   | —   | ❌     | ❌     | ❌     | Read-only via MCP |
-| Project milestones    | ✅   | ✅  | ✅     | ✅     | ❌     | Scoped per project; no MCP delete |
-| Documents             | ✅   | ✅  | ✅     | ✅     | ❌     | 5 parent types (project/issue/initiative/cycle/team); no MCP delete |
-| Cycles                | ✅   | —   | ❌     | ❌     | ❌     | UI only — team workflow |
-| Teams                 | ✅   | ✅  | ❌     | ❌     | ❌     | Workspace-admin operations only |
-| Users                 | ✅   | ✅  | ❌     | ❌     | ❌     | Workspace-admin operations only |
-| Attachments           | —    | ✅  | ✅     | ❌     | ✅     | 2-phase upload preferred. `get_attachment` returns **file contents**, only on Linear-hosted uploads. |
-| Diffs (Linear Reviews)| ✅   | ✅  | ❌     | ❌     | ❌     | Read-only; threads via `get_diff_threads` |
-| Linear docs           | search| —  | —      | —      | —      | `search_documentation` queries linear.app/docs |
-
-✅ supported · ❌ not supported · — n/a (no such operation in Linear)
-
-### Tool inventory (35 verified tools — live server exposes more; see staleness note)
-
-| Group | Tools |
-|---|---|
-| Issues | `list_issues`, `get_issue`, `save_issue`, `list_issue_statuses`, `get_issue_status` |
-| Comments | `list_comments`, `save_comment`, `delete_comment` |
-| Labels | `list_issue_labels`, `create_issue_label`, `list_project_labels` |
-| Projects | `list_projects`, `get_project`, `save_project` |
-| Milestones | `list_milestones`, `get_milestone`, `save_milestone` |
-| Documents | `list_documents`, `get_document`, `save_document` |
-| Attachments | `get_attachment`, `prepare_attachment_upload`, `create_attachment_from_upload`, `create_attachment` (deprecated), `delete_attachment` |
-| Diffs (Reviews) | `list_diffs`, `get_diff`, `get_diff_threads` |
-| Teams/Users/Cycles | `list_teams`, `get_team`, `list_users`, `get_user`, `list_cycles` |
-| Utility | `extract_images`, `search_documentation` |
-
-**`save_*` tools all double as create+update** via the id-or-no-id pattern: pass `id` to update, omit to create. Applies to `save_issue`, `save_comment`, `save_document`, `save_milestone`, `save_project`. Schemas don't always spell this out.
-
-**Polymorphic save_comment**: a comment's parent is any of `issueId`, `projectId`, `initiativeId`, `documentId`, `milestoneId` — exactly one. For replies, only `parentId` is needed (parent type inherited).
+- **No delete and no archive** for an issue, a project, a document or a milestone. Cancel an issue or a project instead. A label is retired, not deleted (`retire_issue_label`; `restore_issue_label` undoes it). No tool deletes an uploaded file: `delete_attachment` removes only its link.
+- **No create or change** for statuses, cycles, teams, users or a team's settings, such as what a merge does to a ticket. Linear's own API can change those.
 
 ## Known gotchas
 
-### Schema vs reality
-1. **`list_projects` rejects `includeMembers` and `includeMilestones`** with HTTP 400 — despite the schema documenting them. Use `get_project` (which accepts them) or `list_milestones` separately for hydrated data.
-2. **`extract_images` only finds Linear-hosted images** (`uploads.linear.app/...`), not arbitrary markdown image URLs. Schema description is misleadingly general.
-3. **`get_attachment` returns decoded file CONTENT, not metadata** — and only works on Linear-uploaded files. On link attachments it errors *"Cannot fetch external URL"*. `delete_attachment`, conversely, works on both.
-4. **`list_issues.includeArchived` defaults to `true`** but `list_projects/teams/documents/issue_labels` default to `false`. Pass `false` explicitly when you don't want archived issues.
-5. **`list_issue_statuses` and `list_cycles` return bare arrays** — no `{items:[…], hasNextPage}` envelope like every other list tool.
-6. **Signed upload URLs expire in 60 seconds.** PUT immediately after `prepare_attachment_upload`; chain the calls in one message.
-7. **Icons require emoji shortcode format** (`:test_tube:`, not 🧪) for `save_project` and `save_document`. Literal unicode → "Argument Validation Error".
-8. **`get_issue_status` schema marks `id`, `name`, AND `team` as required** even though `id` is a UUID and would be sufficient. Pass all three.
+Each was tried on 2026-11-27 unless marked *(description)*, read from the tool's own description, or *(not re-checked)*.
 
-### Input/output shape mismatches
-9. **`save_issue.estimate` input is a number; response is `{value, name}`** (e.g., `{value: 3, name: "3 Points"}`).
-10. **`save_issue.milestone` input ⇄ `projectMilestone` response** — different field names for the same concept.
-11. **Fields are omitted, not nulled, when unset.** Unassigned issues simply lack `assignee`/`assigneeId` keys — use existence checks (`?.` / `'assignee' in obj`), not null checks.
-12. **`save_milestone` create returns a stripped shape** (`{id, name, progress, sortOrder}`); update returns the full object. Targetdate/description are absent when unset, not null.
+### Reading a ticket
+1. **`get_issue` leaves out comments, relations and sub-issues** (see *Reading a ticket for action*). A non-empty `fields` overrides `includeRelations`, so name `"relations"` in it. Sub-issues: `list_issues({ parentId })`.
+2. **`list_issues` cuts each description at about 500 characters.** Fetch it with `get_issue` before acting on it.
 
-### Behavior surprises
-13. **Creation state depends on what you pass: `project` + `assignee` lands in `Backlog`; a projectless ticket natively defaults to `Triage`.** Don't rely on either — agents always pass `state: "Backlog"` explicitly on create (see *Status lifecycle*).
-14. **`duplicateOf` auto-transitions state AND sets `canceledAt`** — don't set state separately (Convention #4).
-15. **`save_issue.links` auto-populates `subtitle` from the URL's page metadata** — Linear fetches the page and extracts the meta description. Not documented anywhere.
-16. **`save_document.content` is rewritten on save** — bare issue refs (`CLO-130`) become `<issue id="…">CLO-130</issue>` markup; `@displayName` mentions get linkified.
-17. **Project status NAMES are workspace-customized**, but `type` values are canonical (`canceled`, `started`, `completed`, etc.). Filter on `type`, not `name` — names vary per workspace. Same applies in part to issue status names.
-18. **Linear has no manual archive verb anywhere.** Archive is auto-only at the team-settings level. That's why the MCP has no `archive_*` tool — the operation doesn't exist in the product.
-19. **`get_issue` does not include comments, relations, or sub-issues by default.** Use `list_comments({issueId})` for the discussion, `includeRelations: true` on `get_issue` for blocking/related/duplicate links, and `list_issues({parentId})` for sub-issues. Treat "a Linear issue" as multiple API calls, not one. See *Reading a ticket for action* above.
+### Finding tickets
+3. **`list_issues` `query` is not a reliable search**: a nonsense query returned tickets, and two new tickets were still missing nine minutes later. To check whether a ticket exists, filter by team, label, state or creator and read the titles.
 
-### From earlier sessions (still true)
-20. **"Duplicate label name" error may not mean the write failed.** Re-list with `list_issue_labels` before retrying.
-21. **Flat labels with `/` in the name look grouped but aren't** (`name: "workflow/blocked"` with `parent: null`). Check the `parent` field.
-22. **Workspace vs team-scoped labels live in different UI pages.** Pass no `teamId` for workspace-level (the convention here).
-23. **`type/spike` is its own type, not a `chore`.** A spike succeeds when it produces an answer.
-24. **Reserved label names blocked**: `assignee`, `cycle`, `effort`, `estimate`, `hours`, `priority`, `project`, `state`, `status` — they'd duplicate first-class issue properties. (This is why Priority and Project/hierarchy are native fields here, not labels.)
+### Editing a description
+4. **Linear rewrites a description on save**: `- item` → `* item`, `| --- |` → `| -- |`, a bare `CLO-123` → `<issue id="…" label="CLO-123" href="…" />`, `![alt](url)` → a `<linear-image>` tag. Take each `patch` anchor from a fresh `get_issue`, never from the text you sent; tags written back exactly as read save cleanly. Comments are stored as sent. Documents show the same tags; `@displayName` handling is *(not re-checked)*.
+
+### Links and duplicates
+5. **Writing another ticket's id in a description or a comment links the two as related**, and removing the mention leaves the link. Remove it with `removeRelatedTo`.
+6. **Two tickets hold only one relation.** Adding `blocks` or `blockedBy` silently replaces a `relatedTo` between them, despite "append-only".
+7. **`duplicateOf` does more than set Duplicate and `canceledAt`** (Convention #4): it deletes every other relation the ticket has. Clearing it restores the earlier status but not the links, and its reply still says Duplicate, so read the ticket again. The surviving ticket's relations do not list its duplicates.
+8. **`blockedBy` keeps listing a blocker after it is finished.** Check the blocker's status before treating a ticket as blocked.
+9. **Neither the `save_issue` reply nor `updatedAt` shows a relation change.** Confirm one with `get_issue({ id, fields: ["relations"] })`.
+
+### Comments
+10. **Threads are one level deep**: a reply to a reply is quietly attached to the thread's first comment.
+11. **Deleting a comment also deletes its replies.**
+12. **`list_comments` returns the newest first, whatever `orderBy` says.** Sort by `createdAt` to read a thread in order.
+
+### Images and files
+13. **`extract_images` reads only Linear-hosted images written as `![alt](url)`**, whatever its description says. To view a description's `<linear-image>` tags, rewrite each as `![alt](src)` first.
+14. **An image from another website is dropped from a description without a word** (a comment keeps it). Upload it instead (see *Embed an image inline*).
+15. **A `patch` can leave an expired image link in a description**: it saves that moment's signed link, and `get_issue` still returned it after it expired five minutes later. `extract_images` still fetched it; for any other download, take a fresh link from `get_attachment` or `list_comments`.
+16. **`get_attachment` returns the file's content by default**, and only for a Linear upload: on a link it errors "Cannot fetch external URL". `format: "url"` returns the title and link instead, for either kind. `delete_attachment` works on either.
+17. **`links` fills `subtitle` from the page's own description**, and adding a URL already attached does nothing, not even a new title. To rename a link, delete it with `delete_attachment` and add it again.
+
+### Labels
+18. **A label's group is in `parent`, as the group's name** (`"parent": "kickback"`). A label with no group has no `parent` key at all, so a `/` in a name proves nothing.
+19. **`type/spike` is its own type, not a `chore`.** A spike succeeds when it produces an answer.
+20. **A "Duplicate label name" error may not mean the write failed** *(not re-checked)*. Re-list with `list_issue_labels` before retrying.
+21. **Reserved label names are blocked** *(not re-checked)*: `assignee`, `cycle`, `effort`, `estimate`, `hours`, `priority`, `project`, `state`, `status`, which would duplicate an issue's own fields.
+
+### Statuses
+22. **A status type in `state` picks one status of that type without a word.** `state: "started"` went to In Progress on a team whose In Review is `started` too. Pass a status's name or id.
+23. **`get_issue_status` requires `id`, `name` and `team`, but looks up by `id` alone when it is given**, and a wrong `id` fails whatever the name. To look up by name, pass `id: ""`, or use `list_issue_statuses`.
+24. **Where a ticket created without `state` lands depends on the team**: a projectless one may land in Triage where Triage is on, and where it is off, `state: "Triage"` fails. Always pass `state: "Backlog"` (see *Status lifecycle*).
+25. **`canceledAt` keeps the first cancel** when a ticket is cancelled, reopened and cancelled again (`completedAt` and `startedAt` probably too). For when a ticket entered its current status, read the last entry of `stateHistory`.
+26. **Project status names differ between workspaces; their `type` does not** (`planned`, `started`, `completed`, `canceled`, …). Filter on `type`.
+27. **Linear may move a ticket by itself.** Each team's settings say whether a pull request opening, a review request or a merge moves a linked ticket, and the ticket's id in the branch name or the pull request's title links them (Linear's documentation). So after a merge, read the ticket's status, and if Linear has moved it further than the repo's `AGENTS.md` says, set it back. Seen 2026-11-26: Done two seconds after a merge, before anything was tested.
+
+### The shape and size of replies
+28. **`save_issue` returns the whole ticket, full description included, on every call**, so group edits into one call. On reads, `fields` trims a reply to what is named.
+29. **`search_documentation` replies are huge**: one query returned 51 KB. Use it rarely, with a narrow query.
+30. **For issues and projects, `id` is the readable identifier** (`CLO-123`, `P-CLO-12`) and `uuid` holds the UUID. Where a parameter asks for a UUID, pass `uuid`.
+31. **Some list tools break the usual `{…, hasNextPage, cursor}` reply.** `list_issue_statuses` and `list_cycles` return a bare array; `list_milestones` and `list_templates` return their list with no paging.
+32. **Names differ between input and output.** `estimate` goes in as a number and comes back as `{value, name}` (`{value: 3, name: "3 Points"}`). `milestone` goes in and `projectMilestone` comes out *(description)*.
+33. **An unset field is either left out or `null`, depending on the field.** Left out: `assignee`/`assigneeId`, `project`/`projectId`, `parentId` and `estimate`. `null`: dates such as `dueDate` and `completedAt`, and any field named in `fields`.
+34. **`save_milestone` returns a stripped object on create** (`{id, name, progress, sortOrder}`, without `targetDate` or `description` when unset) and the full one on update *(not re-checked)*.
 
 ## Pointers
 
