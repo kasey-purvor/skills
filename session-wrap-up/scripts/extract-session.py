@@ -4,8 +4,8 @@
 What the human typed is kept in full, including messages typed while the agent was
 working. The agent's own text is kept whole, each tool call becomes one line, tool
 errors are kept, and system reminders and skill dumps are dropped. Messages from
-other agents are labelled as such, so they are never mistaken for the human, and a
-compaction summary is reduced to one marker line for the same reason. The reports other
+other agents are labelled AGENT-MSG, PEER-MSG or PARENT, so they are never mistaken for
+the human, and a compaction summary is reduced to one marker line for the same reason. The reports other
 agents send back are kept whole: a builder lists the traps it hit at the end.
 
 A subagent's own transcript is reduced to what the main session never saw: its tool
@@ -21,6 +21,17 @@ running the script, plus the extract, as a share of the window (--window, in tok
   python3 -I extract-session.py --latest [--out PATH]           # this Claude Code session
   python3 -I extract-session.py --codex [--out PATH]            # newest Codex session here
   python3 -I extract-session.py --file PATH.jsonl [--out PATH]  # any one transcript
+
+--latest reads the session $CLAUDE_CODE_SESSION_ID names, wherever it started, and every
+subagent of it. When that is not set it takes the newest .jsonl for this directory, which
+may be another session. The first line printed, "reading ...", names the transcript that
+was chosen and why.
+
+Where the transcripts are. Claude Code keeps each session at
+$CLAUDE_CONFIG_DIR/projects/<cwd>/<session-id>.jsonl, where <cwd> is the directory the
+session started in with every character other than a letter or digit turned to "-"
+(/home/kasey/dev_wsl/x becomes -home-kasey-dev-wsl-x). Its subagents are under
+<session-id>/subagents/*.jsonl. Codex keeps $CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl.
 
 The output can hold secrets that appeared in the session. Write it to a scratch
 folder, never into a repository, and never quote a secret from it.
