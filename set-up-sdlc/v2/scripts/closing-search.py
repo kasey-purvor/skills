@@ -5,11 +5,11 @@ Usage: python3 -I closing-search.py counts                  lines that match, by
        python3 -I closing-search.py lines-for <file prefix> [...]   the lines in the files whose path starts so
 
 It looks for the words of each rule that the core holds (Org Assist's AGENTS.md and its domain
-document) in every live skill, in the builder's and the code reviewer's definitions, and in the
-hooks. The point is to find a second home for a rule: a place outside the core that states it
-again, or states something else. A line that only points at the repo's instructions, or that is
-the skill's own procedure, is not a second home. Telling them apart takes a reader: this script
-only finds the lines.
+document) in every live skill, in the four agent definitions (the builder, the ticket reviewer,
+the bug hunter and the frontend verifier), and in the hooks. The point is to find a second home
+for a rule: a place outside the core that states it again, or states something else. A line that
+only points at the repo's instructions, or that is the skill's own procedure, is not a second
+home. Telling them apart takes a reader: this script only finds the lines.
 
 Left out, because each is a copy of the core by design or is not live:
   set-up-sdlc/AGENTS-demo.md, set-up-sdlc/domain.md, set-up-sdlc/placeholders/   the setup skill's copies
@@ -24,7 +24,7 @@ import sys
 SKILLS = pathlib.Path("/home/kasey/.claude/skills")
 AGENTS = pathlib.Path("/home/kasey/.claude/agents")
 HOOKS = pathlib.Path("/home/kasey/dev_wsl/infrastructure/tools/claude-hooks")
-AGENT_FILES = ["builder.md", "code-reviewer.md"]
+AGENT_FILES = ["builder.md", "ticket-reviewer.md", "bug-hunter.md", "frontend-verifier.md"]
 HOOK_FILES = ["orient-gate.sh", "write-guard.sh", "worktree-guard.sh", "context-inject.py"]
 SKIP = ("set-up-sdlc/AGENTS-demo.md", "set-up-sdlc/domain.md", "set-up-sdlc/placeholders/", "set-up-sdlc/v2/",
         "set-up-sdlc/_archive/")
