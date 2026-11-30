@@ -25,7 +25,7 @@ Nothing in these files is added, changed or removed until the human has said yes
 | `AGENTS.md` | The main agent | In a `session-wrap-up`, when a line is proved wrong; or when the human decides a table row. |
 | `CONTEXT.md` | The main agent | Whenever a new term appears or an inconsistency is found: proposed to the human, and written only on their yes. |
 | `docs/adr/` | The main agent | In `grill-with-docs` or `improve-codebase-architecture`, for a ruling that passes the ADR test in the table above. `session-wrap-up` may also offer one. |
-| `docs/rulings.md` | The main agent | In a `session-wrap-up` only. |
+| `docs/rulings.md` | The main agent | In a `session-wrap-up`, or in `grill-with-docs` when the human makes the ruling there. |
 | `docs/pitfalls.md` | The main agent | In a `session-wrap-up` only, deletions included. |
 | `docs/PRD/` | The main agent | In `to-prd`. |
 | `docs/agents/domain.md` | The main agent | When the setup skill's master copy changes. |

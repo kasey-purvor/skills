@@ -1,6 +1,6 @@
 # Agent instructions
 
-> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 27 November 2026 (commit `f7ae47e`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
+> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 30 November 2026 (commit `64b0cdd`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
 >
 > Each note opens by saying how its section is treated:
 >
@@ -63,9 +63,9 @@ Load the skill when its moment comes. Each one holds its own procedure; nothing 
 
 ## Subagents
 
-> **Setup note. Keep as written.** The builder's and the code reviewer's definitions, `review-code-change` and `verify-frontend-change` rely on it: it is where a subagent learns that none of them sends another, and what it may not change. If the Skills table loses `verify-frontend-change`, the frontend verifier's row goes from this table too.
+> **Setup note. Keep as written.** The builder's and the code reviewer's definitions, `review-code-change` and `verify-frontend-change` rely on it: it is where a subagent learns that none of them sends another unless the human says so, and what it may not change. If the Skills table loses `verify-frontend-change`, the frontend verifier's row goes from this table too.
 
-A subagent is a separate agent you send to do one job and report back. You send all of them; none of them sends another.
+A subagent is a separate agent you send to do one job and report back. You send all of them. None of them sends another unless the human explicitly says so, and then you say so in its brief.
 
 | Subagent | What it does | What it works from |
 | --- | --- | --- |
@@ -163,7 +163,7 @@ A worktree is a second working folder on its own branch, sharing the repo's hist
 
 | Step | What happens | Skill |
 | --- | --- | --- |
-| 1. Question it | You and the human question the idea until it is clear. The vocabulary and the ADRs are updated as decisions are made, with the human there. | `grill-with-docs` |
+| 1. Question it | You and the human question the idea until it is clear. The vocabulary, the ADRs and the rulings are updated as decisions are made, with the human there. | `grill-with-docs` |
 | 2. Write it up | The agreed idea becomes a requirements document. | `to-prd` |
 | 3. Break it down | The plan becomes tickets, which wait in Backlog. | `to-issues`, `linear` |
 | 4. Choose | The human picks what to start. Nothing starts without that. | |
@@ -283,7 +283,7 @@ Never:
 
 ### The tests
 
-> **Setup note. This repo's own.** The suites are numbered T1, T2 and so on, with what each proves, and the grid above uses the same numbers. The paragraph under the table names the one command that runs them all. That is the full local check, which the builder and step 3 of Building call by that name. The last paragraph says what counts as a document. Keep one like it, because the Reviews house rule relies on it.
+> **Setup note. This repo's own.** The suites are numbered T1, T2 and so on, with what each proves, and the grid above uses the same numbers. The paragraph under the table names the one command that runs them all. That is the full local check, which the builder and step 3 of Building call by that name. The last paragraph says what counts as a document, and which check a change to documents takes before it is pushed. Keep one like it, because the Reviews house rule relies on it.
 
 | # | Suite | What it proves |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ Never:
 
 `pnpm check` runs T1 to T6 in order: `check:lint`, `check:types`, `check:secrets`, `check:tests`, `check:build` and `check:e2e`. CI runs each of those as a job of the same name, and those six names are the required checks on `main`. `check:secrets` compares against `origin/main`, so run `git fetch origin main` first if it says it cannot find it.
 
-A pull request that changes only documents runs T3 alone in CI. The other five jobs report green without running their check. Documents are Markdown files anywhere, and diagrams, images, PDF and text files under `docs/`. Anything else is code.
+A pull request that changes only documents runs T3 alone in CI. The other five jobs report green without running their check. Before pushing one, run `pnpm check:secrets` in place of `pnpm check`. Documents are Markdown files anywhere, and diagrams, images, PDF and text files under `docs/`. Anything else is code.
 
 ## Scheduled runs
 
