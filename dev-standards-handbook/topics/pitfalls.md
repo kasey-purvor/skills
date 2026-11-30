@@ -2,7 +2,7 @@
 
 Two kinds of entry live here. **Anti-patterns** were observed in real codebases during production readiness assessments, and are grouped by what you're building. Each is named, brief, and references the relevant handbook chapter for the correct approach. **Traps** are behaviours of the tools and machines every repo shares: Claude Code and its harness, Codex, Linear, the scraping and search services, git and GitHub, and the machines. The traps come after the anti-patterns, grouped by tool.
 
-**How to use:** Read the traps before the first command of a piece of work, unless a hook put this chapter's lines in your context when the session started: then you have read them. Scan the relevant anti-pattern section before starting work. If you recognise a pattern you're about to create, stop and check the referenced topic file for the correct approach.
+**How to use:** Read the traps before the first command of a piece of work, unless a hook put this chapter's lines in your context when you started: then you have read them. Scan the relevant anti-pattern section before starting work. If you recognise a pattern you're about to create, stop and check the referenced topic file for the correct approach.
 
 **These are guardrails, not rules.** Some situations genuinely call for what looks like a pitfall (e.g., a module-level singleton for a truly global resource). The point is to make it a conscious choice rather than an accidental default.
 

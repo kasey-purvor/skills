@@ -87,7 +87,7 @@ size; a review takes its own row plus the row its change would take.
 
 **Whatever the row, `pitfalls` rides along:** read its traps before the first
 command of a piece of work (known traps in the tools, the harness and the machines),
-unless a hook put them in your context when the session started, and
+unless a hook put them in your context when you started, and
 scan its anti-patterns alongside any new code or module (named anti-patterns to catch before
 they become embedded).
 
