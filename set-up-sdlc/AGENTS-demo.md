@@ -63,7 +63,7 @@ Load the skill when its moment comes. Each one holds its own procedure; nothing 
 
 ## Subagents
 
-> **Setup note. Keep as written.** The builder's and the code reviewer's definitions, `review-code-change` and `verify-frontend-change` rely on it: it is where a subagent learns that none of them sends another unless the human says so, and what it may not change. If the Skills table loses `verify-frontend-change`, the frontend verifier's row goes from this table too.
+> **Setup note. Keep as written.** The builder's, the two reviewers' and the verifier's definitions, `review-code-change` and `verify-frontend-change` rely on it: it is where a subagent learns that none of them sends another unless the human says so, and what it may not change. If the Skills table loses `verify-frontend-change`, the frontend verifier's row goes from this table too.
 
 A subagent is a separate agent you send to do one job and report back. You send all of them. None of them sends another unless the human explicitly says so, and then you say so in its brief.
 
@@ -80,7 +80,7 @@ When a builder reports, check that its tickets are In Progress and that its deci
 
 ## Context files
 
-> **Setup note. Keep as written.** The names and places are fixed. The context hook reads `docs/agents/domain.md`, `CONTEXT.md`, `docs/rulings.md`, `docs/pitfalls.md` and `docs/adr/` by those names, and `grill-with-docs`, `to-prd` and `session-wrap-up` write to them. The "ask the human first" block is here for the subagents that are given nothing else: only a builder and a code reviewer are given the domain document when they start.
+> **Setup note. Keep as written.** The names and places are fixed. The context hook reads `docs/agents/domain.md`, `CONTEXT.md`, `docs/rulings.md`, `docs/pitfalls.md` and `docs/adr/` by those names, and `grill-with-docs`, `to-prd` and `session-wrap-up` write to them. The "ask the human first" block is here for the subagents that are given nothing else: only a builder, a ticket reviewer and a frontend verifier are given the domain document when they start.
 
 These are the files that explain the project. Read the ones your task touches.
 

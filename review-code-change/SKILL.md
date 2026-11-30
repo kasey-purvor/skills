@@ -11,17 +11,18 @@ A change is reviewed by separate reviewers, each with one question. The session 
 
 ## The reviews
 
-| Review | Its question | Procedure | The brief gives it |
-|---|---|---|---|
-| Against the ticket | Did the change build what was asked, to the repo's standards, with tests that pin it? | [against-ticket.md](against-ticket.md) | The requirements (ticket or task brief), the target, the handbook topics to read (each by file), applicable instructions, existing verification evidence, access limits |
-| Bug hunt | Does the code that was written break? | [bug-hunt.md](bug-hunt.md) | The target, and one or two sentences on what the change is meant to do |
-| Frontend check | Does it work in the running app? | the [verify-frontend-change](../verify-frontend-change/SKILL.md) skill | See that skill. Visible or interactive changes only |
+| Review | Its question | Sent as | Procedure | The brief gives it |
+|---|---|---|---|---|
+| Against the ticket | Did the change build what was asked, to the repo's standards, with tests that pin it? | `ticket-reviewer` | [against-ticket.md](against-ticket.md) | The requirements (ticket or task brief), the target, the handbook topics to read (each by file), applicable instructions, existing verification evidence, access limits |
+| Bug hunt | Does the code that was written break? | `bug-hunter` | [bug-hunt.md](bug-hunt.md) | The target, and one or two sentences on what the change is meant to do |
+| Frontend check | Does it work in the running app? | `frontend-verifier` | the [verify-frontend-change](../verify-frontend-change/SKILL.md) skill | See that skill. Visible or interactive changes only |
 
 The two code reviews read different things and do not repeat each other. The ticket reviewer needs the ticket and the handbook; the bug hunter needs only the code, plus enough of the intent to tell a deliberate change from a regression.
 
 ## Sending the reviewers
 
 - Send one ticket reviewer and one bug hunter by default, each a fresh subagent, at the same time. Add the frontend check for a visible or interactive change.
+- Send each as the agent type the table names. The type decides what the agent is handed when it starts: a bug hunter sent as a ticket reviewer is given the repo's context files, which it is meant not to read. Where a harness has no such type, send a fresh general agent with the same brief.
 - Give each a focused brief with what the table lists, and the name of its procedure file. Do not pass the builder's conversation or a proposed verdict. Use the model and effort the repo's agent instructions give for review work.
 - **Name the handbook topics in the ticket reviewer's brief, each by file.** Take them from the ticket's `Standards:` line and add any the change plainly touches. Do not leave the choice to the reviewer: a reviewer told to pick its own topics often opens none.
 - For a large change, suggest a second bug hunter or a specialist, with the reason, and wait for the human's yes. More reviewers are not a quota.
