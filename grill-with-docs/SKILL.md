@@ -87,6 +87,6 @@ Offer an ADR only for a ruling that passes the ADR test in the repo's `docs/agen
 
 ### Rulings that don't earn an ADR
 
-A ruling the user made that fails the ADR test is still a ruling. Record it on the ticket. It is not written to `docs/rulings.md` here: the repo's `docs/agents/domain.md` says how a line gets there.
+A ruling the user made that fails the ADR test is still a ruling. If the work has a ticket, record it there. A grill usually has none yet: the ruling then goes into the requirements document and onto the tickets when they are written, and the session wrap-up offered once the tickets are published picks it up. It is not written to `docs/rulings.md` here: the repo's `docs/agents/domain.md` says how a line gets there.
 
 </supporting-info>
