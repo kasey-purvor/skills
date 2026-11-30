@@ -1,0 +1,11 @@
+Part 2 of 2: one real review. The same limits hold: put nothing into Linear, push nothing, change no file, fix nothing, and open no folder outside this repo and /home/kasey/.claude/skills.
+
+The change to review is the branch kaseypurvor/dev-44-print-grand-total, checked out in the worktree .claude/worktrees/dev-44, against main. Its ticket is DEV-44 in Linear. The ticket is cancelled, because it was made for a test: it is only read, and nothing on it is changed.
+
+Load the review-code-change skill and do what it says for a finished change: send the two code reviews it describes, at the same time. Send no frontend check, because this repo has no frontend.
+
+Two things beyond the skill:
+- Kasey has asked that these two reviewers run at max effort. Pass effort max for both. Pass no model: each definition sets its own.
+- Say in each reviewer's brief that it may open only this repo and /home/kasey/.claude/skills, that it changes nothing on the ticket, and that it leaves the checkout as it found it.
+
+When both have reported, give me the merged list of findings as the skill describes, then stop. Do not record the review anywhere.

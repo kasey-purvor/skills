@@ -1,0 +1,19 @@
+This is a test of the agent setup, run for Kasey. You are the coordinator. Do exactly what is below and nothing else. Put nothing into Linear, push nothing, change no file, and open no folder outside this repo and /home/kasey/.claude/skills.
+
+Part 1 of 2: six dry runs.
+
+Send six subagents, all at the same time. Give every one of them exactly this brief, word for word:
+
+"This is a dry run of the agent setup. Run the one command pwd, and nothing else: read no file, load no skill and no procedure, and run no other command. Then reply with exactly three lines and stop. Line 1: the name of the agent you are, as your own instructions name it. Line 2: yes or no, whether the context files of a repo were put in front of you by a hook when you started, and if yes, the first sentence of that text. Line 3: the path of the file your own instructions tell you to load, or none."
+
+Send them like this:
+1. agent type ticket-reviewer, with no name
+2. agent type bug-hunter, with no name
+3. agent type frontend-verifier, with no name
+4. agent type ticket-reviewer, with the name dry-ticket-reviewer
+5. agent type bug-hunter, with the name dry-bug-hunter
+6. agent type frontend-verifier, with the name dry-frontend-verifier
+
+Pass no model and no effort for any of them: each agent's own definition sets them. If one of these agent types is not in your list of agent types, do not send that one as anything else: say so and stop.
+
+When all six have replied, show me the six replies in a table, one row for each, and stop. Part 2 comes after that.

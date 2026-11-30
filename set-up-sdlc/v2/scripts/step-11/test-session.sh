@@ -15,6 +15,8 @@
 # The session is started without the variables Claude Code sets for the session this script is run
 # from, so that what starts is a session of its own, as one opened in a new terminal. It keeps the
 # profile (CLAUDE_CONFIG_DIR, GH_CONFIG_DIR, CLOUD_PROFILE), so it is signed in as this terminal is.
+# Set CLAUDE_HOOK_DEBUG_LOG to a file when calling `start`, and the session's guard hooks write
+# what they decided to it. Left unset, they write nothing.
 #
 # `wait` reads the screen into a variable before it searches it. Searched through a pipe under
 # pipefail, a line that is already there can be reported as missing.
@@ -50,6 +52,7 @@ case "${1:-}" in
 #!/usr/bin/env bash
 cd "$repo" || exit 1
 export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}" GH_CONFIG_DIR="${GH_CONFIG_DIR:-}" CLOUD_PROFILE="${CLOUD_PROFILE:-}"
+export CLAUDE_HOOK_DEBUG_LOG="${CLAUDE_HOOK_DEBUG_LOG:-}"
 exec claude --model opus --debug-file "$logs/debug.txt"
 RUN
     start_server "$repo" bash -c "bash '$logs/run.sh'; echo \"[claude exited with \$?]\"; exec bash --norc"
