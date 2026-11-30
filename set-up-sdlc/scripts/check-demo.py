@@ -2,6 +2,9 @@
 
 Usage: python3 -I check-demo.py <AGENTS-demo.md> <source AGENTS.md>
 
+A setup does not run this. It is for whoever changes the demo, or the AGENTS.md the demo was
+taken from: run it after either changes.
+
 The demo is the source file plus two kinds of addition:
 
   - setup notes: a block of lines that each start with ">", whose first line

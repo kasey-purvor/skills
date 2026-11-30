@@ -13,7 +13,8 @@ home. Telling them apart takes a reader: this script only finds the lines.
 
 Left out, because each is a copy of the core by design or is not live:
   set-up-sdlc/AGENTS-demo.md, set-up-sdlc/domain.md, set-up-sdlc/placeholders/   the setup skill's copies
-  set-up-sdlc/v2/, set-up-sdlc/_archive/, _archive/, synced/                      papers, old versions, a vendor's skills
+  _archive/, synced/                                                             retired skills, old versions and working papers; a vendor's skills
+This script lives in the archive too, with the other papers of version 2, since 30 November.
 The step 8 search (search-git-rules.py) used wide patterns for the git rules alone. These are
 narrow on purpose: they look for a rule being stated, not for every mention of its subject.
 """
@@ -26,8 +27,7 @@ AGENTS = pathlib.Path("/home/kasey/.claude/agents")
 HOOKS = pathlib.Path("/home/kasey/dev_wsl/infrastructure/tools/claude-hooks")
 AGENT_FILES = ["builder.md", "ticket-reviewer.md", "bug-hunter.md", "frontend-verifier.md"]
 HOOK_FILES = ["orient-gate.sh", "write-guard.sh", "worktree-guard.sh", "context-inject.py"]
-SKIP = ("set-up-sdlc/AGENTS-demo.md", "set-up-sdlc/domain.md", "set-up-sdlc/placeholders/", "set-up-sdlc/v2/",
-        "set-up-sdlc/_archive/")
+SKIP = ("set-up-sdlc/AGENTS-demo.md", "set-up-sdlc/domain.md", "set-up-sdlc/placeholders/")
 
 I = re.IGNORECASE
 RULES = [

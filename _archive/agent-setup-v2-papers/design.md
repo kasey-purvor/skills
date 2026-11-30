@@ -1,5 +1,7 @@
 # Version 2 of the agent setup: the design
 
+**Where this is, since 30 November 2026.** This folder was `set-up-sdlc/v2/`, inside the setup skill. Kasey had it moved out when he found the skill's folder a mess, and it is now `_archive/agent-setup-v2-papers/` in the skills repo. The setup skill's old versions moved the same day, to `_archive/set-up-sdlc-old/`. Tickets and notes written before that give the old paths.
+
 Written 26 November 2026, from two days of decisions by Kasey, and corrected the same day after an agent with no knowledge of the conversation read it cold. It was corrected again later that day, after a fresh agent checked it against his own words in the whole dialogue and he ruled on what was open (DEV-30). On 27 November it was brought up to date for the builder definition (DEV-20), for the reviewers and the verifier (DEV-21), for the guard hooks' messages (DEV-19), for the wrap-up, handoff and to-issues skills (DEV-23), for the last copies of the git and worktree rules (DEV-33), for the context files (DEV-25, DEV-32 and DEV-37), and for the context a builder and a code reviewer are given when they start (DEV-24). It was brought up to date again that evening, after one agent read the whole set together and he ruled on what it found, and once more when the setup skill was rebuilt (DEV-27). This is the one document that says what version 2 is.
 
 It says what the setup should look like. It does not say what to do next: the list of work, and its tickets, come from comparing this with what exists today.
@@ -221,6 +223,8 @@ The hooks are part of the setup. They are why the text can be short.
 
 **Built and moved into place on 27 November (DEV-27).** The skill's folder now holds the skill file, the demo, the picture's source, the domain document and a `placeholders` folder. Version 1 is whole in `_archive/v1`, and the `v2` folder holds only the working papers. He gave his go for the step without answering its six questions. The four that can be undone were built on the agent's recommendation **(not yet confirmed)**: what is kept as written, the placeholders, the old pipeline guide (archived, with one line of the skill file pointing at it as reading), and the repeats in `AGENTS.md` (left). The two test runs are still to do, and wait for his say.
 
+**Tidied on 30 November.** He looked at the skill's folder and found it "still such a mess": 44 of its 55 files were not the skill. They were the old versions, in `_archive`, and the working papers, still in `v2`. Where the papers should go had never been put to him. At his word, "you can move everything else to archive now, just to tidy it up", both moved to the skills repo's own archive: the papers to `_archive/agent-setup-v2-papers/`, which is this folder, and the old versions, version 1 among them, to `_archive/set-up-sdlc-old/`. One script moved the other way, into the skill's `scripts` folder: `check-demo.py`, because whoever changes the demo needs it. The skill's folder now holds only the skill: the skill file, the demo, the picture's source, the domain document, the `placeholders` folder and the `scripts` folder.
+
 **The old files are reference only.** "I genuinely think the old stuff can largely be thrown away and used as reference, or any instructions from the old files can definitely be lost." They are left alone until the setup skill's own step, which comes after the other tickets. He raised that himself: "Perhaps if we do all the tickets, we can then think about the old files." Of the old pipeline guide he said: "we might reference and bring back into line, but I think a good agents file already contains that information".
 
 **He expects to copy Org Assist closely in a new repo.** 26 November: "I'm the one who's most likely going to use this, and I'll probably copy it pretty hard." The freedom matters most when the setup goes into a repo that already exists.
@@ -242,7 +246,7 @@ The hooks are part of the setup. They are why the text can be short.
 
 DEV-27 holds these and the smaller points carried from the first version.
 
-**Not yet decided:** a small script that checks, after a setup, that the sections shared pieces rely on are intact and the hooks are in place. Nor is it decided how a later change to one of those sections reaches a repo that is already set up. A smaller script does exist: `scripts/check-demo.py` in this folder takes the notes and the braces out of the demo and compares what is left with Org Assist's `AGENTS.md`, so the two cannot drift apart unseen.
+**Decided at step 12, 30 November:** the skill has a script that checks a finished setup, `scripts/check-setup.py` in the skill's folder, with its own test beside it. **Not yet decided:** how a later change to one of the kept sections reaches a repo that is already set up. A smaller script sits beside the check since 30 November: `scripts/check-demo.py` takes the notes and the braces out of the demo and compares what is left with Org Assist's `AGENTS.md`, so the two cannot drift apart unseen.
 
 ## 6. How the work lands
 
@@ -422,7 +426,7 @@ The drafted texts are put to him word for word when they land: the tickets secti
 - The review this started from: attached to DEV-11, which is closed.
 - What a sweep of the four closed tickets found, and where each thing was put: DEV-29.
 - The two drafted texts: `agents-tickets.md` and `builder-ticket-lines.md` in this folder.
-- The first version of the setup skill: `_archive/v1` in the skill's folder. Its notes file, `improvements.md`, holds his suggestions and rulings from its first use. What became of each is on DEV-27.
+- The first version of the setup skill: `_archive/set-up-sdlc-old/v1` in the skills repo. Until 30 November it was `_archive/v1` in the skill's folder. Its notes file, `improvements.md`, holds his suggestions and rulings from its first use. What became of each is on DEV-27.
 - The steps of the work, in order: the stream ticket, DEV-35.
 - What was checked against Kasey's own words, and his rulings of 26 November in his words: DEV-30 and its comments.
 - The tickets section as he agreed it on 25 November, word for word: a comment on DEV-18.

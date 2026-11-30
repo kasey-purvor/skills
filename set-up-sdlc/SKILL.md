@@ -75,4 +75,4 @@ Everything below is a suggestion. Offer what fits the repo, and leave the rest.
 - The old check stays on until the new one passes.
 - Whoever pushes owns what breaks.
 
-**A product that is deployed, or about to go live.** The first version's pipeline guide is kept for reference: [_archive/v1/git-and-cicd.md](./_archive/v1/git-and-cicd.md). It says what integration, pre-production and production each add. It is reading, not instruction.
+**A product that is deployed, or about to go live.** The first version's pipeline guide is kept for reference in the skills repo's archive: [git-and-cicd.md](../_archive/set-up-sdlc-old/v1/git-and-cicd.md). It says what integration, pre-production and production each add. It is reading, not instruction.
