@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md and ADRs as decisions crystallise). Use when user wants to stress-test a plan against their project's language and documented rulings.
+description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md, ADRs and rulings as decisions crystallise). Use when user wants to stress-test a plan against their project's language and documented rulings.
 ---
 
 <what-to-do>
@@ -87,6 +87,8 @@ Offer an ADR only for a ruling that passes the ADR test in the repo's `docs/agen
 
 ### Rulings that don't earn an ADR
 
-A ruling the user made that fails the ADR test is still a ruling. If the work has a ticket, record it there. A grill usually has none yet: the ruling then goes into the requirements document and onto the tickets when they are written, and the session wrap-up offered once the tickets are published picks it up. It is not written to `docs/rulings.md` here: the repo's `docs/agents/domain.md` says how a line gets there.
+A ruling the user made that fails the ADR test is still a ruling. When later work across the repo must follow it, offer it as a line for `docs/rulings.md` right there, and write it on their yes, in the shape the repo's `docs/agents/domain.md` gives under "Rulings". Offer these as sparingly as ADRs.
+
+A decision that settles only this piece of work is not a ruling, and gets no line in that file. It goes on the ticket if the work has one. A grill usually has none yet: it then goes into the requirements document and onto the tickets when they are written. The session wrap-up offered once the tickets are published catches a ruling that slipped through.
 
 </supporting-info>
