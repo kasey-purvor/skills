@@ -1,31 +1,14 @@
 # Agent instructions
 
-> **Setup note.** This file is the demo for the `set-up-sdlc` skill. It is Org Assist's `AGENTS.md` as it stood on 30 November 2026 (commit `64b0cdd`), with a note like this one under every heading. The notes are for whoever is setting up a repo. None of them goes into a repo's own file.
+> **Setup note.** This file is an example of a finished `AGENTS.md`, for the `set-up-sdlc` skill, with one repo's own facts taken out. A note like this one says whether a section is anchored or is this repo's own, and the skill file says what each means. A heading with no note is as the one above it. Text in double braces has no default, and this repo fills it in. A finished file has no note and no double brace.
 >
-> Each note opens by saying how its section is treated:
->
-> - **Keep as written.** Shared skills, agent definitions or hooks rely on this text, and the note names them. Copy it word for word. It changes only on the owner's yes, once they know what relies on it.
-> - **Keep, with this repo's values.** The same, except for the values in double braces, such as `{{OrgAssist}}`. Those are Org Assist's. Put this repo's own in place of each, braces included.
-> - **This repo's own.** The section shows what Org Assist agreed. Its content is this repo's, worked out with the owner, and its shape is a suggestion.
->
-> A finished file has no note and no double brace left in it.
->
-> The line under this note is this repo's own: one sentence saying what the product is, with its name, what kind of thing it is and what it does. Leave out what it is built with, what is built so far and what is planned. Those go out of date.
+> The line under this note is this repo's own: one sentence saying what the product is.
 
-Org Assist is a web application that helps large organisations plan a reorganisation: modelling alternative structures as scenarios, seeing what each does to structure and cost, getting one approved, and tracking it through to completion.
+{{One sentence saying what the product is: its name, what kind of thing it is and what it does.}}
 
 ## House rules
 
-> **Setup note. This repo's own, starting from these rows.** A repo's house rules are its own. Offer the owner these rows as they stand. The owner keeps, changes or drops each one, and adds the repo's own. Something else leans on six of the rows. Before the owner changes or drops one of those, say what:
->
-> - **Models:** `review-code-change` takes the model and effort for review work from it.
-> - **Reviews:** `review-code-change` leaves it to this row to say when it is run, and `stream` assumes the human was asked once, when the stream was planned. Step 4 of Building points at it.
-> - **Fix rounds:** no skill states it. Without the row, nothing says a finished builder is not resumed.
-> - **Credit:** no skill and no agent definition states it.
-> - **Other sessions:** `stream` points at it for who runs the check with other sessions. Step 1 of Building points at it.
-> - **This file:** `session-wrap-up` works under it when it proposes a correction to this file.
->
-> The Naming row gives the casing for TypeScript and Python, so a repo in another language adds its own. `handoff` relies on the exception in the Secrets row. The heading stays "House rules", because the Building table calls two of its steps "a house rule".
+> **Setup note. Standard set.** Start from these rows. Naming and Layout follow the language. The owner may add rows.
 
 This codebase will outlive you. Every shortcut becomes someone else's burden; every hack compounds into technical debt. You are shaping the project — the patterns you establish get copied, the corners you cut get cut again. Fight entropy. Leave the codebase better than you found it.
 
@@ -33,7 +16,7 @@ This codebase will outlive you. Every shortcut becomes someone else's burden; ev
 | --- | --- |
 | Models | Subagents doing code work run on Opus at extra-high effort (on Codex, Sol at extra-high). Building, fixing, reviewing and checking a change in a browser are all code work. Research and other work that is not about code runs on Sonnet (on Codex, Luna). A different model only when the human asks, or when the skill you are following names one. |
 | Reviews | Every change is reviewed before it is pushed, and you always ask before starting. The exception is a change that touches only documents: it needs no review, and is merged to `main` as soon as it is written. When a change is ready, say which reviews you would send and why, and wait for the human's answer: they may add to them, cut them or skip them for that change. In a stream, ask once when the stream is planned, and the answer covers every lane. The human is not asked twice about the same point: before a finding is put to them, you and the ticket reviewer check the rulings tagged `review` in `docs/rulings.md`, and follow any ruling that covers it. |
-| Fix rounds | A builder that has finished is never resumed. Each round of review fixes, and any later work, goes to a fresh builder. A builder that is still running can be told of a change of plan. A reviewer is different: the same reviewer is resumed to check the fix. |
+| Fix rounds | A builder that has finished is never resumed. Each round of review fixes, and any later work, goes to a fresh builder. A builder that is still running can be told of a change of plan. A fix is not reviewed again: when the fix builder has finished, the work stops there, unless the human explicitly asks for a recheck. |
 | Credit | Nothing you write credits an AI: not a commit, a pull request or a ticket. |
 | Naming | Every name follows these rules. Prefixes are consistent across the project. The thing comes first and its role second: `course.repository.ts`, not `repository-course.ts`. The roles this repo uses are listed under "Where code goes". TypeScript: kebab-case for files and folders, PascalCase for React component files, camelCase for variables and functions. Python: snake_case for files, folders, variables and functions, PascalCase for classes. |
 | Layout | Group code by feature, never by technical layer. Each feature folder has one entry file, and code outside the folder imports only from it. Never create a file just to complete a set. |
@@ -44,7 +27,7 @@ This codebase will outlive you. Every shortcut becomes someone else's burden; ev
 
 ## Skills
 
-> **Setup note. Keep as written.** This table is the one place that tells an agent which skill to load at which moment, so every shared skill relies on its row. A row goes only where the repo can never use the skill, and on the owner's yes: a repo with no screen to look at has no use for `verify-frontend-change`. A skill of the repo's own gets a row.
+> **Setup note. Anchored.** Each shared skill is loaded from its row here. A skill of the repo's own gets a row.
 
 Load the skill when its moment comes. Each one holds its own procedure; nothing here repeats it.
 
@@ -63,7 +46,7 @@ Load the skill when its moment comes. Each one holds its own procedure; nothing 
 
 ## Subagents
 
-> **Setup note. Keep as written.** The builder's, the two reviewers' and the verifier's definitions, `review-code-change` and `verify-frontend-change` rely on it: it is where a subagent learns that none of them sends another unless the human says so, and what it may not change. If the Skills table loses `verify-frontend-change`, the frontend verifier's row goes from this table too.
+> **Setup note. Anchored.** The four subagent definitions in Claude Code are named for these rows.
 
 A subagent is a separate agent you send to do one job and report back. You send all of them. None of them sends another unless the human explicitly says so, and then you say so in its brief.
 
@@ -80,7 +63,7 @@ When a builder reports, check that its tickets are In Progress and that its deci
 
 ## Context files
 
-> **Setup note. Keep as written.** The names and places are fixed. The context hook reads `docs/agents/domain.md`, `CONTEXT.md`, `docs/rulings.md`, `docs/pitfalls.md` and `docs/adr/` by those names, and `grill-with-docs`, `to-prd` and `session-wrap-up` write to them. The "ask the human first" block is here for the subagents that are given nothing else: only a builder, a ticket reviewer and a frontend verifier are given the domain document when they start.
+> **Setup note. Anchored.** A hook and several skills find these files by these names.
 
 These are the files that explain the project. Read the ones your task touches.
 
@@ -104,18 +87,15 @@ These are the files that explain the project. Read the ones your task touches.
 
 ## How work is done
 
-> **Setup note. Keep as written.** The four parts under this heading are the routes the shared skills fit into. Each has a note of its own.
+> **Setup note. Anchored.** Its four parts are the routes the skills and subagents follow.
 
 Work is in one of two modes. Each is a short path, and each step names the skill or subagent from the tables above.
 
 ### Tickets
 
-> **Setup note. Keep, with this repo's values.** This is the only place that says who may change what on a ticket, and what In Progress, In Review and Done mean. `linear`, `to-issues`, `stream`, `handoff`, `session-wrap-up`, the builder, the reviewers and the verifier all rely on it. The repo's own values:
->
-> - **The Linear team and its ticket prefix.** One repo has one team. The Linear tools cannot create a team: that takes an API key, or the owner does it in Linear. A new team needs the statuses the `linear` skill lists.
-> - **The nearest thing to production.** It decides when In Review starts, how a change is tested before it is Done, and where the final proof comes from. For Org Assist it is the developer's own machine. A repo with a deployed environment names that one, and In Review starts when the change is deployed there. Some repos have a production deploy that a person starts by hand.
+> **Setup note. Anchored.** It says who may change a ticket, and what each status means. Fill in the Linear team, its prefix and where a change is proved.
 
-Product work always has a ticket. Changes to agent tooling (skills, this file, hooks) have none. This repo's tickets are in the Linear team **{{OrgAssist}}**, prefix **{{ORG}}**. For how to do anything on a ticket, load the `linear` skill.
+Product work always has a ticket. Changes to agent tooling (skills, this file, hooks) have none. This repo's tickets are in the Linear team **{{the Linear team}}**, prefix **{{ABC}}**. For how to do anything on a ticket, load the `linear` skill.
 
 The ticket is the specification. Whoever builds it, and the reviewer who checks the work against it, reads its description, its comments and the handbook topics on its `Standards:` line. The verifier reads the ticket too. A change of plan goes on the ticket, not into a brief. Work with no ticket takes its specification from the brief.
 
@@ -143,23 +123,18 @@ A reviewer or a verifier changes nothing on a ticket. It reports to you.
 
 ### Worktrees
 
-> **Setup note. Keep, with this repo's values.** Two guard hooks hold these rules, and their messages use the same words. The worktree guard refuses a worktree outside `.claude/worktrees/`, one not cut from `origin/main`, and one with no named branch. The write guard refuses an edit or a commit in the main folder. The builder and `stream` rely on the rules too. The repo's own values:
->
-> - **The ticket prefix** in the example folder name.
-> - **What is run in a new worktree** before work starts there, and the sentence after it that says why: whatever gives it the same installed packages, commit hook and (in Python) virtual environment as the main folder. If nothing needs running, that bullet goes.
+> **Setup note. Anchored.** Two guard hooks enforce these rules. Fill in what a new worktree needs.
 
 A worktree is a second working folder on its own branch, sharing the repo's history. It is how several agents build at once without treading on each other.
 
 - All building happens in a worktree, never in the main folder. The main folder stays on `main`.
 - One branch, one worktree, one pull request. Branches are cut from `origin/main` and named `<user>/<ticket-id>-<slug>`, main ticket first. `<user>` is your GitHub login in lower case: `gh api user --jq '.login | ascii_downcase'`.
-- Worktrees live in `.claude/worktrees/`, named for the ticket: `.claude/worktrees/{{org}}-123`.
+- Worktrees live in `.claude/worktrees/`, named for the ticket: `.claude/worktrees/{{abc}}-123`.
 - Work with no ticket keeps these rules without the ticket id: the branch is `<user>/<slug>` and the worktree `.claude/worktrees/<slug>`.
 - A worktree is yours if you made it, or if the human, your brief, a handoff or a stream ticket you have picked up gives it to you. Any other belongs to another session: leave it alone.
-- Run `{{pnpm install}}` in every new worktree before working there. {{A new worktree starts without the installed packages and without a working commit hook.}}
+- {{Run the install command in every new worktree before working there. A new worktree starts without the installed packages and without a working commit hook.}}
 
 ### Deciding what to build
-
-> **Setup note. Keep as written.** `grill-with-docs`, `to-prd` and `to-issues` each do one step of this route. Step 4 is what they lean on: the tickets wait in Backlog, and nothing starts until the human picks.
 
 | Step | What happens | Skill |
 | --- | --- | --- |
@@ -170,11 +145,7 @@ A worktree is a second working folder on its own branch, sharing the repo's hist
 
 ### Building
 
-> **Setup note. Keep, with this repo's values.** `review-code-change`, `verify-frontend-change`, `stream`, `linear` and the builder rely on this route. Steps 1 to 5 and the paragraphs under the table are the same in every repo, and one thing in them never moves: a change is reviewed, and its findings settled, before it is pushed. The stream paragraph names steps 2 to 6 by number, so the numbering stays. The repo's own values are in steps 6 to 8, worded from what it agrees under "Git and CI/CD":
->
-> - **Step 6:** when a pull request is pushed and opened, and what happens when CI fails. Org Assist's wording comes from a rule of its GitHub organisation, that a branch can be pushed only once. Where a pushed branch can be updated, the fix goes through step 5 and is pushed to the same branch.
-> - **Step 7:** who merges: the agent, or only a person.
-> - **Step 8:** where a change is proved. It is the nearest thing to production named under Tickets.
+> **Setup note. Anchored for steps 1 to 5.** Steps 6 to 8 follow from this repo's Git and CI/CD.
 
 | Step | What happens | Who | Skill |
 | --- | --- | --- | --- |
@@ -182,8 +153,8 @@ A worktree is a second working folder on its own branch, sharing the repo's hist
 | 2. Set up | A worktree and a branch for the work. | You | |
 | 3. Build | Tests first, then the code, with evidence that it works. Whoever builds commits on the branch as the work goes, without asking. The full local check passes before the work is handed on. | You, or a builder | |
 | 4. Review | Ask the human first (a house rule). Unless they say otherwise: the ticket reviewer and the bug hunter, at the same time, and the frontend verifier too for a visible change. | Subagents | `review-code-change`, `verify-frontend-change` |
-| 5. Fix | Each round of fixes goes to a fresh builder, and the same reviewer checks the fix. | A builder | `review-code-change` |
-| 6. Pull request | {{Pushed and opened once the review is clean and `pnpm check` has passed with the latest `main` merged in. Do not ask first. A branch can be pushed only once.}} CI runs. {{If CI fails, find the cause, close the pull request, and take the fix through step 5 on a new branch.}} | You | |
+| 5. Fix | Each round of fixes goes to a fresh builder. Nothing is reviewed again when it has finished, unless the human explicitly asks for a recheck. | A builder | `review-code-change` |
+| 6. Pull request | {{Pushed and opened once the review is clean and the full local check has passed with the latest `main` merged in. Do not ask first.}} CI runs. {{If CI fails, find the cause and take the fix through step 5.}} | You | |
 | 7. Merge | Once CI is green and the review is clean. | {{You}} | |
 | 8. Prove | {{On your machine, by running the app and using it}}, with the evidence on the ticket. Then the ticket is finished. | You | `linear` |
 
@@ -197,43 +168,20 @@ A stream is a parent ticket with the work's tickets beneath it. It gives one ses
 
 ## Git and CI/CD
 
-> **Setup note. This repo's own.** Everything under this heading is what Org Assist agreed for a product that is not live and is deployed nowhere. Another repo's environments, gates, tests and rules are its own: a library has no environment beyond the developer's machine, and a live product has several. The headings and tables are a layout that has worked. The section describes only what exists, with one exception, "What this setup still lacks". Three things here are leaned on from the sections above:
->
-> - the Reviews house rule lets a change that touches only documents go without a review, and this section says what counts as a document (here, under "The tests");
-> - the Tickets section names the nearest thing to production, which is one of the environments here;
-> - steps 6 to 8 of Building are worded from the rules here.
->
-> The line under this note gives the product's stage: whether any real user's data exists yet.
+> **Setup note. This repo's own.** It changes as the product grows. Keep the layout. Two things here are read from elsewhere: the one command that runs every check, and what counts as a document.
 
-**Stage: not live.** No real user's data exists.
+**Stage: {{not live}}.** {{No real user's data exists.}}
 
 ### The environments
-
-> **Setup note. This repo's own.** One row for each environment the repo has: what it is for, what data it holds, how a change gets there and what an agent may do there. Each environment answers one question, and two that answer the same question are one too many. The paragraph under the table is for a repo with a database: it is built from the repo and never changed by hand.
 
 | Environment | What it is for | What data it holds | How a change gets there | What you may do there |
 | --- | --- | --- | --- | --- |
 | Local | Development, the test suites, and proving a change. | Made-up data only. Nothing leaves the machine. | You run it. | Anything. |
-| Pull-request checks | Deciding whether a change is safe to merge. | Each check builds its own empty database. | Opening a pull request. | Read the results. Change nothing by hand. |
+| Pull-request checks | Deciding whether a change is safe to merge. | None of its own: each check starts clean. | Opening a pull request. | Read the results. Change nothing by hand. |
 
-The database is built from the repo and never changed by hand. `pnpm dev:db` starts the developer's PostgreSQL, `pnpm build:db` builds it from the migrations, and `pnpm seed:db` loads made-up data. `pnpm dev` runs the first two, then starts the API and the web app. Every worktree shares one developer database, and the tests never use it.
-
-### What this setup still lacks
-
-> **Setup note. This repo's own.** This is the one place the file describes something that does not exist yet. Its first paragraph is the test for a row, and stays: a row is about how the code is checked, shipped, run or watched, and its trigger is a stage in the product's life. A feature fails that test, and so do a choice of technology and anything about one test. A row is deleted when the thing is built. If the setup lacks nothing, the heading goes.
-
-This list is what the pipeline and the infrastructure still lack. A row is about how the code is checked, shipped, run or watched, and its trigger is a stage in the product's life, never a feature being built.
-
-| Still lacking | Raise it |
-| --- | --- |
-| The AWS setup defined in code | With the first deployment |
-| Error tracking and monitoring | With the first deployment |
-| An integration environment | When the app is first deployed to AWS, or someone else needs to see merged work |
-| Pre-production and production, with their gates | Before the first real user |
+{{For a repo with a database: it is built from the repo and never changed by hand, with the commands that build it and load made-up data.}}
 
 ### The route and its gates
-
-> **Setup note. This repo's own.** The picture and the table show Org Assist's three gates. A repo that deploys has more: one for each step that moves a change on. Number them G1, G2 and so on, in order, because "What each gate demands" uses the same numbers. The picture is drawn from a D2 file kept beside it, and is drawn again whenever the gates change. Org Assist's source is with this demo, as `pipeline-demo.d2`, to start from.
 
 ![The route a change takes, from a change on your machine to main, through three gates](docs/agents/pipeline.png)
 
@@ -243,13 +191,11 @@ A change passes three gates on its way to `main`. The cheap checks come first an
 | --- | --- |
 | G1 Commit | Catches careless mistakes in seconds, before anyone else sees them. |
 | G2 Pull request | Nothing leaves your machine until it has had the review the human agreed and has passed the full local check, and nothing reaches `main` until CI has passed on it. |
-| G3 Merge | `main` only ever holds changes that were reviewed, approved and tested against the latest `main`. You merge your own pull request once all of that is true. |
+| G3 Merge | `main` only ever holds changes that were reviewed and tested against the latest `main`. |
 
 The picture is drawn from `docs/agents/pipeline.d2`.
 
 ### What each gate demands
-
-> **Setup note. This repo's own.** One grid: the gates across the top, the tests and then the rules down the side. A filled dot means a machine checks it, and an open dot means it rests on a person. The two paragraphs under the grid come from rules of Org Assist's GitHub organisation: a pushed branch cannot be updated, and a pull request needs an approving review from a second account. A repo writes what its own account enforces. The "Never" list is the default one, and a repo adds to it.
 
 Read down a column to see everything a gate demands. Read along a row to see where a test or a rule applies. ● means a machine checks it. ○ means it rests on you.
 
@@ -257,23 +203,20 @@ Read down a column to see everything a gate demands. Read along a row to see whe
 | --- | :---: | :---: | :---: |
 | *Enforced by* | *the commit hook* | *you, then CI and GitHub* | *GitHub and you* |
 | **Tests** | | | |
-| T1 Format, lint and boundaries | ● changed files | ● all | |
-| T2 Type check | ● changed packages and those that depend on them | ● all | |
+| T1 Format and lint | ● changed files | ● all | |
+| T2 Type check | ● changed files | ● all | |
 | T3 Secret scan | ● changed files | ● all, and every commit | |
 | T4 Tests | | ● | |
 | T5 Production build | | ● | |
 | T6 Browser journeys | | ● | |
 | **Rules** | | | |
 | Reviewed as the human agreed, and every finding settled | | ○ before pushing | |
-| `pnpm check` passed with the latest `main` merged in | | ○ before pushing | |
+| The full local check passed with the latest `main` merged in | | ○ before pushing | |
 | Reaches `main` only through a pull request | | ● | |
 | Passed CI | | | ● |
 | Up to date with `main` | | | ● |
-| One approving review, from an account other than the author's | | | ● |
 
-A pushed branch cannot be updated: GitHub refuses any push to a branch that already exists. So a pull request that needs a change, or has fallen behind `main`, is closed and replaced by a new branch cut from `origin/main`. Cut the new branch in the same worktree, under the old name with a number added, such as `-2`. A replacement that only brings in `main` needs no new review. Keep a pull request open for as short a time as you can: push only when the work is finished and reviewed, and merge as soon as CI is green.
-
-Every pull request you open is under the human's account, so the human cannot approve it. Give the approving review with the approver login your own instructions provide, then merge.
+{{How a pull request is changed and brought up to date in this repo, and anything else its GitHub account enforces, such as an approving review.}}
 
 Never:
 - skip the commit hook with `--no-verify`;
@@ -283,24 +226,22 @@ Never:
 
 ### The tests
 
-> **Setup note. This repo's own.** The suites are numbered T1, T2 and so on, with what each proves, and the grid above uses the same numbers. The paragraph under the table names the one command that runs them all. That is the full local check, which the builder and step 3 of Building call by that name. The last paragraph says what counts as a document, and which check a change to documents takes before it is pushed. Keep one like it, because the Reviews house rule relies on it.
-
 | # | Suite | What it proves |
 | --- | --- | --- |
-| T1 | Format, lint and boundaries | The code follows the house style, keeps to the boundaries in "Where code goes" and avoids common mistakes. |
-| T2 | Type check | The types agree across the API, the web app and the contract between them. |
+| T1 | Format and lint | The code follows the house style and avoids common mistakes. |
+| T2 | Type check | The types agree across the code. |
 | T3 | Secret scan | No credential is in any file, or in any commit since `main`. |
-| T4 | Tests | One module's logic is right. The database tests start their own PostgreSQL, so Docker must be running. |
-| T5 | Production build | The web app builds for production. |
-| T6 | Browser journeys | A person can complete a journey in a real browser, through the web app, the API and the database. It starts its own PostgreSQL, API and web app, so Docker must be running. |
+| T4 | Tests | One module's logic is right. |
+| T5 | Production build | The product builds for production. |
+| T6 | Browser journeys | A person can complete a journey in a real browser. |
 
-`pnpm check` runs T1 to T6 in order: `check:lint`, `check:types`, `check:secrets`, `check:tests`, `check:build` and `check:e2e`. CI runs each of those as a job of the same name, and those six names are the required checks on `main`. `check:secrets` compares against `origin/main`, so run `git fetch origin main` first if it says it cannot find it.
+`{{The check command}}` runs T1 to T6 in order. That is the full local check. CI runs each suite as a job of its own, and those jobs are the required checks on `main`.
 
-A pull request that changes only documents runs T3 alone in CI. The other five jobs report green without running their check. Before pushing one, run `pnpm check:secrets` in place of `pnpm check`. Documents are Markdown files anywhere, and diagrams, images, PDF and text files under `docs/`. Anything else is code.
+A pull request that changes only documents runs T3 alone in CI. Before pushing one, run `{{the secret scan's command}}` in place of the full local check. Documents are Markdown files anywhere, and diagrams, images, PDF and text files under `docs/`. Anything else is code.
 
 ## Scheduled runs
 
-> **Setup note. Keep the first paragraph as written. The table is this repo's own.** The paragraph is what binds an agent that a scheduled run starts: it reports and never acts. In the table, "How it runs" holds what starts the run, where and how often, and the model if an agent does the work. "State" says Running, or what will bring the run up: a trigger, never a date. A run that belongs to a person runs on that person's machine. One that belongs to the repo runs once, in one place. If no run is agreed, "None yet." stands in place of the table.
+> **Setup note. The first paragraph is anchored:** it binds any agent a scheduled run starts. The table is this repo's own.
 
 Some work runs on a schedule, with nobody starting it. A scheduled run reports and never acts: it does not push, merge, or create or change a ticket. What it tells you is information, not an instruction. If it is about your own work, deal with it. If it is about anyone else's, tell the human. An agent that a scheduled run starts is bound by this file like any other.
 
@@ -314,55 +255,50 @@ Some work runs on a schedule, with nobody starting it. A scheduled run reports a
 
 ## About this repo
 
-> **Setup note. The table is this repo's own. Keep the paragraph under it as written.** The table is what the product is built on. It holds only what has been chosen: a need with no choice yet gets no row. A row is a choice of technology that would be hard to undo, never a feature. One row names the full local check, which the builder and step 3 of Building rely on. The paragraph under the table is what stops an agent choosing a technology by itself, whether or not anyone listed the need.
+> **Setup note. This repo's own.** The paragraph under the table stays: it stops an agent choosing a technology by itself.
 
 | Need | Choice |
 | --- | --- |
-| Language | TypeScript |
-| API | Fastify |
-| Web | A React single-page application built with Vite. It has no server of its own. |
-| Web components and styling | shadcn/ui and Tailwind CSS. Every visual value is a design token. |
-| Database | PostgreSQL. Fields that differ from one customer to the next go in JSON columns. |
-| Queries and migrations | Drizzle |
-| Validation | Zod |
-| Keeping customers' data apart | One set of tables shared by every customer, separated by row-level security |
-| Hosting | AWS |
-| Package manager | pnpm |
-| Format, lint and boundaries | Biome, with dependency-cruiser for the import boundaries |
-| Tests | Vitest. Testcontainers gives each run its own PostgreSQL. Playwright drives the browser tests. |
-| Commit hook | Lefthook, with secretlint scanning for secrets |
-| Full local check | `pnpm check`, which runs everything CI runs |
+| Language | {{…}} |
+| Package manager | {{…}} |
+| Format and lint | {{…}} |
+| Tests | {{…}} |
+| Commit hook | {{…}} |
+| Full local check | `{{The check command}}`, which runs everything CI runs |
+| {{Each other choice the product is built on, such as a framework, a database, hosting or a way of signing in}} | {{…}} |
 
 This table is the whole list. Anything else the product would be built on has not been chosen, and is not yours to choose: a framework, a hosted service, a data store, a way of signing in, or a library a whole feature rests on. When your work needs one, stop and ask the human.
 
 ### Where code goes
 
-> **Setup note. This repo's own, under a heading that keeps its name.** The Naming house rule and the tests table point at "Where code goes" by name. The layout is written as rules, never as a map of folders: the parts of the repo and the test for what goes in each, then the rules inside a part. The table is the closed list of role suffixes for this stack, and the line under it stays. The last list holds the rules that hold across all of the code. A rule earns its place only if breaking it would do real harm and no check already stops it, and one whose reason is in an ADR names the ADR. A new repo may have none. The list may have a heading of its own, "Rules across the code".
-
-- `apps/api` holds what needs the server or the database. `apps/web` holds what needs the browser. Code that needs none of them goes in `packages/`.
-- `packages/contract` holds the Zod definitions of everything passed between the web app and the API. Any other package is created when its first code is written.
-- A feature folder sits directly under `src/`. It takes its name from the term in `CONTEXT.md`, in kebab-case and singular, and has the same name in every part. Its entry file is `index.ts`.
-- Code that every feature stands on lives in `src/platform/` in each app: the database connection, configuration, error types and logging. Nothing in it may know about a feature.
-- Apps import from packages. Packages never import from apps. `apps/web` never imports from `apps/api`.
-- Tests sit beside the file they test. Browser journeys are in `apps/web/e2e/`. Migrations are in `apps/api/migrations/`.
-- The lint check (T1, `pnpm check:lint`) refuses an import that crosses these boundaries, or that it cannot resolve. Biome checks format and lint, then dependency-cruiser checks the boundaries.
-- The web app's own roles are agreed when its first screen is built.
+- {{The parts of the repo, and the test for what goes in each.}}
+- {{Where a feature's folder sits, what it is named for, and its entry file.}}
+- {{Where the code that every feature stands on lives, and what it may not know about.}}
+- {{Which part may import from which.}}
+- {{Where tests sit.}}
+- {{Which check refuses an import that breaks these rules.}}
 
 | Suffix | Holds |
 | --- | --- |
 | none | The feature's own logic |
-| `.routes.ts` | The API's endpoints |
-| `.table.ts` | Database tables |
-| `.repository.ts` | Database queries |
-| `.contract.ts` | Zod definitions, in `packages/contract` |
-| `.test.ts` | Tests |
-| `.e2e.ts` | Browser journeys |
+| {{`.repository.ts`}} | {{Database queries}} |
+| {{`.test.ts`}} | {{Tests}} |
 
 Ask before adding a suffix that is not in this table.
 
 Rules that hold across all of the code:
-- Every table that holds a customer's data carries its customer and has a row-level security policy.
-- Data passed between the web app and the API is defined once, with Zod, in `packages/contract`.
-- The web app calls the API through one module.
-- The session is a cookie the API issues. No token is kept in browser storage.
-- The web app and the API are served under one domain.
+- {{A rule that would do real harm if broken, and that no check already stops. A new repo may have none.}}
+
+## What this setup still lacks
+
+> **Setup note. This repo's own.** Whatever the setup leaves for later goes here, with the moment to raise it. It is not made a ticket. Keep the first paragraph: it is the test for a row.
+
+This list is what the setup still lacks: the parts of the pipeline and the infrastructure that are not built yet, and anything else about how this repo is set up that the human has left for later. Each row says when to raise it. When your work reaches that moment, tell the human. A row is never a feature being built: that is a ticket.
+
+| Still lacking | Raise it |
+| --- | --- |
+| The hosting defined in code | With the first deployment |
+| Error tracking and monitoring | With the first deployment |
+| An integration environment | When the product is first deployed, or someone else needs to see merged work |
+| Pre-production and production, with their gates | Before the first real user |
+| {{Anything else the owner left for later in this setup}} | {{The moment to raise it}} |

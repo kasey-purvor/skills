@@ -4,25 +4,27 @@ Usage: python3 -I check-setup.py <the repo's folder>
        python3 -I check-setup.py <a skill folder> <the repo's folder>      against another copy of the skill
 
 Run it at the end of a setup, and again whenever you want to know where a repo has moved away
-from the demo. It checks the repo against the skill's own list, "What must exist at the end",
-bar the hooks, which belong to the machine and not to the repo. Then it compares each section
-of the repo's AGENTS.md that the demo marks "keep" with the demo's text:
+from the demo. It checks the repo against the skill's own list, "What a setup leaves behind",
+bar the hooks, which belong to the machine and not to the repo. Then it compares the repo's
+AGENTS.md with the demo, section by section, as the demo's note says each is treated. A heading
+with no note of its own is treated as the heading above it:
 
-  keep as written                   the section's text must be the demo's, word for word
-  keep, with this repo's values     the same, with anything at all where the demo has {{...}}
-  the six house rules something     reported as DIFF when a row is not the demo's, word for word.
-  else leans on                     House rules are the repo's own, so this is never a fault by
-                                    itself: the change must trace to the owner's yes
-  a kept paragraph or line          must be there word for word
+  anchored                          the section's text must be the demo's, word for word, with
+                                    anything at all where the demo has {{...}}
+  standard set (the house rules)    reported as DIFF when one of the six rows that skills lean on
+                                    is not the demo's, word for word
+  an anchored paragraph             must be there word for word
+  this repo's own                   only reported as there or not there
 
-A section that is the repo's own is only reported as there or not there.
+Nothing in the demo is a strict rule. A DIFF says where the repo has left an anchored text, so
+that the owner can be shown it.
 
 Each line it prints starts with a mark:
 
   ok     as the demo has it
   note   something of the repo's own, for information
-  DIFF   a kept text is not the demo's. That is not always a fault: the skill lets a kept text
-         give way on the owner's yes. Show the owner each one, and trace it to that yes
+  DIFF   an anchored text is not the demo's. That is not always a fault: an anchored text gives
+         way on the owner's yes. Show the owner each one, and trace it to that yes
   FAIL   something a setup must leave behind is missing or wrong
 
 Exit 0 when nothing is marked FAIL or DIFF, 1 otherwise, and 2 when it is given no folder.
@@ -88,12 +90,21 @@ def sections(text):
 
 
 def labels(demo_text):
-    """heading text -> the bold opening of its note."""
-    found, lines = {}, demo_text.split("\n")
+    """heading text -> the bold opening of its note, or of the note of the heading it sits under."""
+    found, lines, above = {}, demo_text.split("\n"), {}
     for n, line in enumerate(lines):
         m = HEADING.match(line)
-        if m and n + 2 < len(lines) and lines[n + 2].startswith("> **Setup note"):
-            found[m.group(2).strip()] = re.match(r"> \*\*Setup note\.?\s*(.*?)\*\*", lines[n + 2]).group(1).strip()
+        if not m:
+            continue
+        level, name = len(m.group(1)), m.group(2).strip()
+        if n + 2 < len(lines) and lines[n + 2].startswith("> **Setup note"):
+            own = re.match(r"> \*\*Setup note\.?\s*(.*?)\*\*", lines[n + 2]).group(1).strip()
+        else:
+            parents = [above[l] for l in sorted(above) if l < level]
+            own = parents[-1] if parents else ""
+        above = {l: v for l, v in above.items() if l < level}
+        above[level] = own
+        found[name] = own
     return found
 
 
@@ -129,7 +140,7 @@ for d in ("docs/adr", "docs/PRD"):
 ignored = subprocess.run(["git", "-C", str(repo), "check-ignore", "-q", ".claude/worktrees/x"]).returncode == 0
 say("ok" if (repo / ".claude/worktrees").is_dir() and ignored else "FAIL", ".claude/worktrees/ is there and git ignores it")
 
-# ---- the sections the demo marks "keep" -------------------------------------------------
+# ---- the repo's file against the demo, section by section ---------------------------------
 demo_raw = (skill / "AGENTS-demo.md").read_text(encoding="utf-8")
 label = labels(demo_raw)
 demo = sections(strip_notes(demo_raw))
@@ -140,7 +151,10 @@ for name, want in demo.items():
     if name == "Agent instructions":
         continue
     if name not in mine:
-        say("FAIL" if how.startswith("Keep") else "note", f"[{name}] the heading is not in the repo's file ({how})")
+        if how.startswith("Anchored"):
+            say("DIFF", f"[{name}] anchored, and the heading is not in the repo's file")
+        else:
+            say("note", f"[{name}] the heading is not in the repo's file")
         continue
     got = mine[name]
     if name == "House rules":
@@ -154,13 +168,6 @@ for name, want in demo.items():
             say("ok" if state == "word for word" else "note", f"[House rules] the {r} row is {state}")
         extra = [r for r in rows if r not in demo_rows and r.strip("- ")]
         say("note", f"[House rules] rows of the repo's own: {', '.join(extra) if extra else 'none'}")
-    elif how == "Keep as written.":
-        same = squeeze(got) == squeeze(want)
-        say("ok" if same else "DIFF", f"[{name}] kept word for word", None if same else diff(want, got))
-    elif how.startswith("Keep, with this repo's values"):
-        same = as_pattern(squeeze(want)).fullmatch(squeeze(got)) is not None
-        plain = squeeze(want).replace("{{", "").replace("}}", "")
-        say("ok" if same else "DIFF", f"[{name}] kept, apart from the repo's own values", None if same else diff(plain, got))
     elif name == "Scheduled runs":
         first = want.split("\n\n")[0]
         say("ok" if first in got else "DIFF", "[Scheduled runs] the first paragraph is word for word",
@@ -168,6 +175,10 @@ for name, want in demo.items():
     elif name == "About this repo":
         para = next(p for p in want.split("\n\n") if p.startswith("This table is the whole list."))
         say("ok" if para in got else "DIFF", "[About this repo] the paragraph under the table is word for word")
+    elif how.startswith("Anchored"):
+        same = as_pattern(squeeze(want)).fullmatch(squeeze(got)) is not None
+        plain = squeeze(want).replace("{{", "").replace("}}", "")
+        say("ok" if same else "DIFF", f"[{name}] anchored: word for word, bar the repo's own values", None if same else diff(plain, got))
     elif name == "Where code goes":
         line = "Ask before adding a suffix that is not in this table."
         say("ok" if line in got else "note", f"[Where code goes] the heading is there; the line under the table is {'there' if line in got else 'not there'}")
@@ -178,7 +189,7 @@ extra_headings = [h for h in mine if h not in demo]
 if extra_headings:
     say("note", "headings of the repo's own: " + ", ".join(extra_headings))
 
-# ---- three things the kept sections lean on ---------------------------------------------
+# ---- two things the anchored sections lean on -------------------------------------------
 say("ok" if len(re.findall(r"full local check", agents, re.I)) >= 2 else "DIFF",
     "the file says what the full local check is, outside the Building table")
 say("ok" if re.search(r"[Dd]ocuments are |counts as a document|is a document", agents) else "DIFF",
