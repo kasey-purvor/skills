@@ -46,7 +46,7 @@ When a fix is implemented, re-take its evidence from the same screen list and eq
 
 ## Feed the patterns
 
-Go through the kept findings and ask of each: is this one instance of something that will happen again on another screen or another project? If so, propose it for the relevant lens group in the handbook's [front-end pattern catalogue](../dev-standards-handbook/topics/frontend-patterns.md). Edit that handbook file, not the compatibility stubs in the legacy `frontend-patterns` skill:
+Go through the kept findings and ask of each: is this one instance of something that will happen again on another screen or another project? If so, propose it to the owner for the relevant lens group in the handbook's [front-end pattern catalogue](../dev-standards-handbook/topics/frontend-patterns.md). On the owner's yes, edit that handbook file, not the compatibility stubs in the legacy `frontend-patterns` skill:
 
 - a new pattern, written without any client name, screen name or picture;
 - or one more "also seen as" line on an existing pattern;
