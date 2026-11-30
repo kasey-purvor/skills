@@ -2,8 +2,10 @@
 
 Usage: python3 -I break-check-setup.py <check-setup.py> <the skill's folder> <a fresh scratch folder>
 
-Each break must make the check exit 1 and print the line named for it. One change must NOT
-fail it: a different value in a slot. The good repo is rebuilt before each break.
+This is check-setup.py's own test. Run it after any change to that script, to the demo or to the
+domain document. Each break must make the check exit 1 and print the line named for it. One change
+must NOT fail it: a different value in a slot. The good repo is rebuilt before each break. It also
+runs the check the way a setup does, with the repo's folder alone, and with no folder at all.
 """
 import pathlib
 import shutil
@@ -104,6 +106,26 @@ MUST_PASS = [
 ]
 
 failed = 0
+# Given the repo's folder alone, the check finds the skill from its own place. That can be tried only
+# when the script under test sits in the skill it is checked against, as it does in use.
+if pathlib.Path(check).resolve().parent.parent == skill.resolve():
+    build()
+    r = subprocess.run([sys.executable, "-I", check, str(repo)], capture_output=True, text=True)
+    ok = r.returncode == 0 and "0 marked FAIL or DIFF" in r.stdout
+    failed += not ok
+    print(f"{'ok  ' if ok else 'BAD '} passes: the repo as built, given the repo's folder alone (exit {r.returncode})")
+    build()
+    agents("Load the skill when its moment comes.", "Load a skill if you like.")()
+    r = subprocess.run([sys.executable, "-I", check, str(repo)], capture_output=True, text=True)
+    ok = r.returncode == 1 and "DIFF  [Skills] kept word for word" in r.stdout
+    failed += not ok
+    print(f"{'ok  ' if ok else 'BAD '} fails: a kept word changed, given the repo's folder alone (exit {r.returncode})")
+else:
+    print("note the check was not tried with the repo's folder alone: it does not sit in the skill it is checked against")
+r = subprocess.run([sys.executable, "-I", check], capture_output=True, text=True)
+ok = r.returncode == 2 and "Usage:" in r.stdout
+failed += not ok
+print(f"{'ok  ' if ok else 'BAD '} with no folder given, it prints how it is used and exits 2 (exit {r.returncode})")
 for name, breaker in MUST_PASS:
     build()
     breaker()

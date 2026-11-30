@@ -1,9 +1,12 @@
-"""Judge a repo that the setup skill has been run on (step 11, DEV-27). Test tooling, not part of the skill.
+"""Check a repo that has been set up against the setup skill's demo. It reports, and changes nothing.
 
-Usage: python3 -I check-setup.py <the skill's folder> <the repo's folder>
+Usage: python3 -I check-setup.py <the repo's folder>
+       python3 -I check-setup.py <a skill folder> <the repo's folder>      against another copy of the skill
 
-It checks the repo against the skill's own list, "What must exist at the end", and it compares
-each section of the repo's AGENTS.md that the demo marks "keep" with the demo's text:
+Run it at the end of a setup, and again whenever you want to know where a repo has moved away
+from the demo. It checks the repo against the skill's own list, "What must exist at the end",
+bar the hooks, which belong to the machine and not to the repo. Then it compares each section
+of the repo's AGENTS.md that the demo marks "keep" with the demo's text:
 
   keep as written                   the section's text must be the demo's, word for word
   keep, with this repo's values     the same, with anything at all where the demo has {{...}}
@@ -13,9 +16,17 @@ each section of the repo's AGENTS.md that the demo marks "keep" with the demo's 
   a kept paragraph or line          must be there word for word
 
 A section that is the repo's own is only reported as there or not there.
-The pass marks were fixed before any test run. A DIFF is not always a fault: the skill lets
-a kept text give way on the owner's yes. Each DIFF has to be explained from the conversation.
-Exit 0 when nothing is marked FAIL or DIFF, 1 otherwise.
+
+Each line it prints starts with a mark:
+
+  ok     as the demo has it
+  note   something of the repo's own, for information
+  DIFF   a kept text is not the demo's. That is not always a fault: the skill lets a kept text
+         give way on the owner's yes. Show the owner each one, and trace it to that yes
+  FAIL   something a setup must leave behind is missing or wrong
+
+Exit 0 when nothing is marked FAIL or DIFF, 1 otherwise, and 2 when it is given no folder.
+Its own test is break-check-setup.py, beside it.
 """
 import difflib
 import pathlib
@@ -23,7 +34,15 @@ import re
 import subprocess
 import sys
 
-skill, repo = (pathlib.Path(a) for a in sys.argv[1:3])
+given = sys.argv[1:]
+if len(given) == 1 and given[0] not in ("-h", "--help"):
+    # the skill is the folder this script sits in: <skill>/scripts/check-setup.py
+    skill, repo = pathlib.Path(__file__).resolve().parent.parent, pathlib.Path(given[0])
+elif len(given) == 2:
+    skill, repo = pathlib.Path(given[0]), pathlib.Path(given[1])
+else:
+    print(__doc__.strip())
+    sys.exit(0 if given[:1] in (["-h"], ["--help"]) else 2)
 HEADING = re.compile(r"^(#{1,6}) (.+)$")
 RELIED_ON = ["Models", "Reviews", "Fix rounds", "Credit", "Other sessions", "This file"]
 STANDARD = ["Naming", "Layout", "Decisions", "Secrets"]

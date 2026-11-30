@@ -16,6 +16,7 @@ The shared skills, the builder and the reviewers hold no copy of the rules they 
 | [domain.md](./domain.md) | The domain document: the rules for the context files. This is the master copy |
 | [placeholders/](./placeholders/) | The context files a repo starts with, laid out as they sit in a repo |
 | [pipeline-demo.d2](./pipeline-demo.d2) | The source of the demo's pipeline picture |
+| [scripts/check-setup.py](./scripts/check-setup.py) | A check of a repo against the demo. It reports, and changes nothing |
 
 ## How to work
 
@@ -63,6 +64,7 @@ Everything below is a suggestion. Offer what fits the repo, and leave the rest.
 - The setup's own files land as any document change will once the repo has a `main` to branch from: in a worktree under `.claude/worktrees/`, then a pull request. In a repo with no commits yet they are the first commit on `main`, made before `.claude/worktrees/` exists. Once that folder is there, the write guard refuses every edit and commit in the main folder.
 - The checks the new file describes are built and proved before any product code is written: the commit hook, CI and the rules that protect `main`. Each is proved once, by something it must refuse.
 - The hooks are proved from the repo: an edit in the main folder is refused, and a new session is shown the domain document.
+- Run the check on the finished repo, `python3 -I <this skill's folder>/scripts/check-setup.py <the repo's folder>`, and show the owner what it marks. A line marked DIFF is a kept text that is not the demo's: it should trace to a yes they gave. Run again later, the check shows where the repo has moved away from the demo, which is where a second run of this skill can start.
 - A `README.md`, if the repo has none, once there is something to run.
 - One ticket that records the sitting. Then the first epics, agreed with the owner, and the setup's own tickets filed under them.
 
