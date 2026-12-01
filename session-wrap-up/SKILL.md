@@ -1,7 +1,7 @@
 ---
 name: session-wrap-up
-description: Review a session's transcript for worthwhile, durable rulings, traps, vocabulary terms and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
-argument-hint: "Optional: 'skill edits' to also look for corrections to skills"
+description: Review a session's transcript for worthwhile, durable rulings, traps, vocabulary terms and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. On request it also checks the repo's context files for lines that have gone stale. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
+argument-hint: "Optional: 'skill edits' to also look for corrections to skills; 'stale check' to also check the context files against the repo"
 ---
 
 # Session wrap-up
@@ -80,7 +80,7 @@ Then look for these four cases. For each, propose what the repo's `docs/agents/d
 - a ruling that reverses an earlier line;
 - an existing trap line whose trap this session shows is now fixed at the source (a hook, a script, a preflight step).
 
-List any other trap lines that look ready for deletion, so the files shrink. Only a line that carries `seen:` may be deleted.
+Only a line that carries `seen:` may be deleted.
 
 ## Route
 
@@ -101,6 +101,21 @@ Give a lesson one destination, not several. Routing does not rescue a candidate 
 By default this review proposes nothing for a skill's file. A lesson whose only home would be a skill is left out; do not move it into a pitfalls file to keep it. The one exception is a trap line for the handbook's `topics/pitfalls.md`, as above.
 
 When the human asked for skill edits on invoking this skill, in any words, add one kind of candidate: an instruction in an existing workflow skill that this session demonstrated was missing, ambiguous or wrong. Merely failing to follow adequate instructions does not qualify. Read the skill, and the procedure it refers to, before deciding there is a gap. Propose a targeted correction to the owning `SKILL.md` or referenced procedure, naming the instruction. Give a reader this kind as well.
+
+## Stale check, only when asked
+
+When the human asks for a stale check, in any words, also find what in the repo's context files no longer matches the repo, whoever caused it. They may ask for it alone, with no session to review.
+
+Send one subagent on Opus at extra-high effort, with fresh eyes: give it the repo's folder and nothing from the session. It changes nothing and runs only commands that read. It reads each context file that the repo's agent instructions list against the repo as it stands, and reports each line that is no longer true, with its proof: the file it read or the command it ran. For example:
+
+- a command, path, check or table row in the agent instructions or the README that the repo no longer has;
+- a term the code or another context file uses differently, or a word to avoid that is in use;
+- an ADR or a ruling that the code goes against, or that a later ruling reversed without saying so;
+- a trap that is now fixed at its source.
+
+Not yet built is not stale. What it suspects but cannot prove is marked "unsure".
+
+Check each finding yourself, then propose what survives in the same message, under its own heading. Where code goes against an ADR or a ruling, ask the human which of the two is wrong. If nothing is stale, say so.
 
 ## Ask, line by line
 
