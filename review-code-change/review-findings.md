@@ -11,7 +11,7 @@ These apply to any code review, in a stream or on a lone ticket.
 
 Raise a security finding with the human as soon as it is found, and don't drop one yourself unless a ruling covers it. If one does, follow it and do not ask again, but tell the human at once that it came up, with the ruling named.
 
-- **A ticket** is for work the human would plausibly schedule on its own merit. It gets the `review` label and goes in the epic it fits, or in the team with no project if none fits.
+- **A ticket** is for work the human would plausibly schedule on its own merit. It gets the `review` label and goes in the project it fits, or in the team with no project if none fits.
 
 ## The report
 
@@ -26,7 +26,7 @@ The human gets this format, so they don't have to ask for the explanation or you
 1. **The search endpoint has no rate limit.**
    - What it is: anyone signed in can call it as fast as they like.
    - Why it matters: one script could slow search for everyone.
-   - I suggest: a ticket in the Search epic. It needs a decision on the limit and touches the gateway, which this stream does not.
+   - I suggest: a ticket in the Search project. It needs a decision on the limit and touches the gateway, which this stream does not.
 2. **Three tests repeat the same setup.**
    - What it is: the same fixture is copied into three test files.
    - Why it matters: only tidiness; a change to it has to be made three times.

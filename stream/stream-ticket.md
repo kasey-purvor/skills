@@ -2,7 +2,7 @@
 
 A stream's permanent record is one Linear ticket.
 
-- **Where:** in the team, with no project, because a stream may cross epics.
+- **Where:** in the team, with no project, because a stream may cross projects.
 - **Label:** `stream`.
 - **Title:** `Stream: <the outcome in a few words>`.
 - **Sub-issues:** the stream's tickets. Each keeps its own project, labels and status.

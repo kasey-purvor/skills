@@ -12,11 +12,11 @@ How multi-ticket work is planned, run and recorded in Linear. These are defaults
 | Term | Meaning |
 |---|---|
 | **Team** | One app. One repo maps to one Linear team. |
-| **Epic** | A Linear project: an outcome with an end. |
-| **Stream** | A set of tickets handed to one orchestrator session, recorded as a stream ticket. It may take tickets from several epics. It ends when its work is finished, not on a date, and it does not use Linear Cycles. |
+| **Project** | A Linear project. It is an epic (an outcome with an end) or a standing area of work. |
+| **Stream** | A set of tickets handed to one orchestrator session, recorded as a stream ticket. It may take tickets from several projects. It ends when its work is finished, not on a date, and it does not use Linear Cycles. |
 | **Lane** | One builder, one branch and one pull request inside a stream. A stream has one or more lanes. |
 
-"Cluster" and "batch" are retired: say epic and lane.
+"Cluster" and "batch" are retired: say project and lane.
 
 Streams are optional. Suggest one when the human plans several tickets as one piece of work, or hands you several at once: a stream gives the session one place to coordinate and record them. When tickets simply come one after another in a session, carry on without one. A lone ticket runs without one.
 

@@ -54,7 +54,7 @@ For each approved slice, publish a Linear issue:
 - **Body:** the **Ticket body** template from the `linear` skill (TL;DR / Goal / Scope / Acceptance criteria / Verification). Don't redefine it here.
 - **Standards line:** the template's last line. Name the `dev-standards-handbook` topics relevant to *this slice* — taken from the PRD's **Applicable Standards** section if the source is a PRD, otherwise chosen via the handbook's router. Only the topics this slice actually touches, not the whole feature's list.
 - **Labels:** `type/*`, `quality/scoped`, and `ai-added` (these tickets are agent-created).
-- **Project (epic):** home each slice in the epic it advances — these are `quality/scoped`, so `linear` Convention #9's strong default applies. Ask if the epic isn't obvious. (The team comes from the repo's agent instructions.)
+- **Project:** home each slice in the project it advances — these are `quality/scoped`, so `linear` Convention #9's strong default applies. Ask if the project isn't obvious. (The team comes from the repo's agent instructions.)
 - **Parent:** if the source was an existing issue, link each slice to it natively via `parentId` (`linear` skill, *Sub-issues*) — not a body section; Linear renders the link itself.
 - **State:** Backlog.
 
