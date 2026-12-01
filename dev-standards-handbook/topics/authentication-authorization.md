@@ -6,7 +6,7 @@
 > scale down is the handful of core rules — take identity from the verified session not
 > the request, authorize the *specific* resource and action, never trust a client-supplied
 > user or tenant id. A real auth hole doesn't care that you have three users. Treat this
-> chapter as a reference to apply with judgment; on the core rules, judgment means sizing
+> topic as a reference to apply with judgment; on the core rules, judgment means sizing
 > the investment, not skipping the check.
 
 ## The Problem
@@ -281,7 +281,7 @@ Roll-your-own is rarely the right call beyond a hobby project: the downside is "
 - **Secrets (JWT signing keys, IdP client secrets)** — see [Security](./security.md#secrets-management) for storage, rotation and least privilege, and [Configuration](./configuration.md#secret-delivery-and-rotation) for how they reach the app
 - **Input validation (schema allowlists at the boundary, mass-assignment defence)** — see [Data Integrity](./data-integrity.md)
 - **Error response shape (401 / 403, Problem Details format)** — see [Error Handling](./error-handling.md)
-- **Structured logging, logger-level redaction and personal data in logs** — see [Logging](./logging.md#scrubbing-sensitive-data); audit logs are this chapter's
+- **Structured logging, logger-level redaction and personal data in logs** — see [Logging](./logging.md#scrubbing-sensitive-data); audit logs are this topic's
 - **CSRF defence and session-cookie attributes, XSS, rate limiting on login and token endpoints, CORS** — see [Security](./security.md)
 - **Testing the authentication gate and the ownership check** — see [Security](./security.md#testing-security) for what to assert and [Testing](./testing.md) for the real-database harness
 - **Server-projected capabilities in the UI** — the server side is [Enforcement Layers](#enforcement-layers) above; see [Front-end Development](./frontend-development.md#data-loading-and-changes) for rendering from the projection instead of rebuilding the rules in the browser

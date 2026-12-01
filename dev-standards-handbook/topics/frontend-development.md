@@ -6,7 +6,7 @@
 > default. What earns its keep as the product grows is shared structure: one set of
 > accessible primitives and design tokens, a query cache with deliberate invalidation,
 > and browser journeys that cover each role. Accessibility, truthful feedback, and
-> server-enforced permissions hold at any size. The chapter names React mechanisms
+> server-enforced permissions hold at any size. The topic names React mechanisms
 > where they decide a design; it is not a framework manual. Reference material, not a
 > checklist.
 
@@ -17,7 +17,7 @@ focus, or a change requires edits across unrelated components. Equally, tidy cod
 does not prove that a person can find or complete their task. Front-end engineering
 has to preserve both the user journey and the boundaries that make it maintainable.
 
-Use this chapter when building or reviewing front-end code. The observable faults a
+Use this topic when building or reviewing front-end code. The observable faults a
 browser reviewer looks for are catalogued separately, by review lens, in
 [Front-end Patterns](./frontend-patterns.md).
 
@@ -37,7 +37,7 @@ browser reviewer looks for are catalogued separately, by review lens, in
 Group a feature's UI, behaviour, and tests so a change to one user task is local.
 Promote a component to a shared location when its meaning and behaviour really are
 shared. Similar markup alone does not establish a common abstraction. Follow the
-repo's naming and layer conventions; this chapter does not prescribe a directory tree.
+repo's naming and layer conventions; this topic does not prescribe a directory tree.
 
 A component or custom hook earns its boundary by hiding a coherent responsibility,
 owning a meaningful interaction, or providing reuse with a clear contract. A long

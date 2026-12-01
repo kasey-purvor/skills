@@ -1,6 +1,6 @@
 # Error Handling
 
-> **Calibrate to the context — but note most of this chapter is cheap.** Typed error
+> **Calibrate to the context — but note most of this topic is cheap.** Typed error
 > classes, one global handler, never swallowing errors, never leaking internals — these
 > cost less than the sloppy alternative at any app size, so they're worth doing almost
 > everywhere. What *does* scale with the audience is the formality around it: a strict
@@ -360,7 +360,7 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 ### FastAPI (Python)
 
 ```python
-# FastAPI 0.100+, structlog 25 — `logger` takes keyword fields, as elsewhere in this chapter
+# FastAPI 0.100+, structlog 25 — `logger` takes keyword fields, as elsewhere in this topic
 from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -524,7 +524,7 @@ sys.excepthook = global_exception_handler
 
 When your API returns an error, the response body should have the same shape on every endpoint — consistency is the rule; one error-handling function on the client, not per-endpoint parsing. **RFC 9457 (Problem Details for HTTP APIs)** is the internet standard shape, and the natural pick when external clients consume your API; an internal API can use a simpler shape, as long as it's one shape:
 
-**Branch on one stable identifier, never on a class name.** It's tempting to put your error *class name* in `type` for clients to switch on — don't. That welds your public contract to internal class names, so renaming a class in a refactor silently breaks every client. RFC 9457 says consumers MUST use `type` as the problem type's primary identifier and allows a URI that resolves to nothing, so the strict option is a stable `tag:` URI per problem type (`tag:example.com,2026:validation-error`), chosen independently of class names. The pragmatic option, used in this chapter, is a departure clients usually find simpler: leave `type` as `"about:blank"` and add a `code` extension member (e.g. `"VALIDATION_ERROR"`) for them to branch on. See [The Class-Name Error Contract](./pitfalls.md#the-class-name-error-contract).
+**Branch on one stable identifier, never on a class name.** It's tempting to put your error *class name* in `type` for clients to switch on — don't. That welds your public contract to internal class names, so renaming a class in a refactor silently breaks every client. RFC 9457 says consumers MUST use `type` as the problem type's primary identifier and allows a URI that resolves to nothing, so the strict option is a stable `tag:` URI per problem type (`tag:example.com,2026:validation-error`), chosen independently of class names. The pragmatic option, used in this topic, is a departure clients usually find simpler: leave `type` as `"about:blank"` and add a `code` extension member (e.g. `"VALIDATION_ERROR"`) for them to branch on. See [The Class-Name Error Contract](./pitfalls.md#the-class-name-error-contract).
 
 ```json
 {

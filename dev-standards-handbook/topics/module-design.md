@@ -21,7 +21,7 @@ shallow, information leakage, "design it twice", and "somewhat general-purpose".
 Legacy Code* (Michael Feathers) gives seam. Ports and adapters come from Alistair
 Cockburn's hexagonal architecture. Leverage, locality, the deletion test, the one-adapter
 rule, and the dependency categories are house terms that the `improve-codebase-architecture`
-skill also uses; this chapter states them in the handbook's form:
+skill also uses; this topic states them in the handbook's form:
 
 - **Module** — anything with an interface and an implementation. Scale-agnostic: a
   function, class, package, or tier-spanning slice.

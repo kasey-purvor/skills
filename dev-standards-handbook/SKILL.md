@@ -3,7 +3,7 @@ name: dev-standards-handbook
 description: >-
   Use when planning or making any non-trivial change to a codebase — a new project,
   feature, fix, refactor, live change, integration, or pre-launch hardening — to
-  route you to the right chapters of a production-engineering handbook (API design,
+  route you to the right topics of a production-engineering handbook (API design,
   auth, multi-tenant isolation, data integrity, error handling, resilience, security,
   testing, deployment, monitoring, logging, configuration, schema evolution, product
   analytics, module design, front-end development, code pitfalls, and traps in shared tools and
@@ -13,7 +13,7 @@ description: >-
 
 # Production Engineering Handbook
 
-Each chapter in `topics/` covers one concern, independent of any project: patterns,
+Each topic in `topics/` covers one concern, independent of any project: patterns,
 tradeoffs, common mistakes. This file is a **router**: it narrows the topics to the few
 your task most likely needs. Treat it as a guideline and a starting point for your
 judgment, not a checklist and not a limit. **If in doubt, read more topics than you think
@@ -22,10 +22,10 @@ round. When the user points you at a specific topic or concern, read it directly
 
 ## First: calibrate rigor to the context
 
-The chapters describe the **thorough** version of each concern — the shape a pattern
+The topics describe the **thorough** version of each concern — the shape a pattern
 takes on a public, high-traffic, multi-client, long-lived system. **Most work is not
-that.** Before applying any chapter, name what you're actually building, because that
-sets how much of the chapter applies:
+that.** Before applying any topic, name what you're actually building, because that
+sets how much of the topic applies:
 
 - **Who calls it?** A public API with third-party clients you don't control earns
   strict versioning, response-shape discipline, and rate limiting. An internal tool
@@ -41,7 +41,7 @@ sets how much of the chapter applies:
 
 Match the rigor to the answers. Applying public-API discipline to an internal CRUD
 tool isn't "being thorough" — it's cost with no return, and it's the most common way
-this handbook gets misread. When a chapter states something as an absolute ("always",
+this handbook gets misread. When a topic states something as an absolute ("always",
 "every", "never"), read it as *the default for the demanding case* and ask whether
 your case is that case.
 
@@ -55,8 +55,8 @@ database backstop (RLS on Postgres) is core, not optional defence-in-depth.
 ## Show your reasoning — don't run on confidence
 
 Before you start reading, **tell the user your plan in plain language and check it
-with them**: which chapters you'll read, which you'll skip, and why. Saying it *before*
-you act guards against both failures: reading too little, and digging into chapters that
+with them**: which topics you'll read, which you'll skip, and why. Saying it *before*
+you act guards against both failures: reading too little, and digging into topics that
 don't help. A small change gets one sentence; a big one gets a real check-in.
 
 **Delegated work:** if another agent dispatched you (a reviewer, a browser verifier, a lane
@@ -91,12 +91,12 @@ unless a hook put them in your context when you started, and
 scan its anti-patterns alongside any new code or module (named anti-patterns to catch before
 they become embedded).
 
-| What you're doing | Core chapters (start here, then adjust) | Read them for |
+| What you're doing | Core topics (start here, then adjust) | Read them for |
 |---|---|---|
 | **Start a new project** (greenfield) | module-design · configuration · data-integrity · api-design · error-handling · testing · deployment | Each **Deciding for Your Project** section: the choices painful to retrofit. Name the project's kind first (below). |
-| **Build a feature** in an existing app | module-design · data-integrity · error-handling · testing, plus the chapter that owns the concern | The established patterns; each **Anti-Patterns** table before you finish. |
-| **Fix a bug** | error-handling · testing, plus the chapter that owns the concern | The rule the defect broke; a test that fails without the fix. |
-| **Refactor** without changing behaviour | module-design · testing, plus the chapter that owns the code you move (data-integrity for persistence or transaction code) | Interfaces and seams; tests on the interface stay green. Moving a transaction, lock or retry boundary changes behaviour. |
+| **Build a feature** in an existing app | module-design · data-integrity · error-handling · testing, plus the topic that owns the concern | The established patterns; each **Anti-Patterns** table before you finish. |
+| **Fix a bug** | error-handling · testing, plus the topic that owns the concern | The rule the defect broke; a test that fails without the fix. |
+| **Refactor** without changing behaviour | module-design · testing, plus the topic that owns the code you move (data-integrity for persistence or transaction code) | Interfaces and seams; tests on the interface stay green. Moving a transaction, lock or retry boundary changes behaviour. |
 | **Change how a live system behaves** | deployment · resilience · monitoring · testing, plus configuration for a config or secret change | Not breaking what runs (migrations, rollout, shutdown); watch the metrics after. |
 | **Debug an incident** or chase a perf/latency regression | error-handling · logging · monitoring · resilience | Process: the `diagnose` skill. |
 | **Review or audit** a change or a codebase | testing · security, plus the row and modifiers the change itself triggers (drop the default security for a presentation-only or documentation-only diff, or a browser-only verification; a modifier can still add it) | Anti-Patterns against the diff. Process: the `review-code-change` skill. |
@@ -106,11 +106,11 @@ toward a web app/service, and the right set shifts with the shape. Say which you
 and what you changed:
 
 - **Web app / service** → fits as written; `api-design` (contracts) and `auth` (users, via the identity modifier) carry real weight.
-- **Browser client** (for example, standalone React) → start with `frontend-development` · `module-design` · `configuration` · `testing`; add backend contract, data, and identity chapters only when those concerns are involved.
+- **Browser client** (for example, standalone React) → start with `frontend-development` · `module-design` · `configuration` · `testing`; add backend contract, data, and identity topics only when those concerns are involved.
 - **Data workflow / pipeline / batch job** → `data-integrity` + `resilience` become the heart of it — runs get retried and re-run, so idempotency and partial-failure handling matter most; `api-design` usually drops out (no HTTP contract, though an output schema is its own kind of contract); read `deployment`/`monitoring` as *"how does it get scheduled, and how do I know a run succeeded?"* — not web rollout and dashboards.
 - **Library / CLI / something else** → keep `configuration` · `error-handling` · `testing`; pull the rest in only as it applies.
 
-**Modifiers — add the chapters for any that apply:**
+**Modifiers — add the topics for any that apply:**
 
 | If the task… | also read |
 |---|---|
@@ -125,12 +125,12 @@ and what you changed:
 | …creates a new module, or reshapes how code is split into modules (new service/package/layer, extracting or merging modules) | module-design |
 | …is being deployed / going live | deployment · monitoring · resilience · logging · security, for the security pass, alerts with runbooks, and recovery |
 
-If your task matches no row, pick chapters by keyword from the **Topic index** below
+If your task matches no row, pick topics by keyword from the **Topic index** below
 — and say which you picked and why.
 
 ## Topic index
 
-| Chapter | Covers |
+| Topic | Covers |
 |---|---|
 | `topics/api-design.md` | REST conventions, response shapes, pagination, versioning and breaking changes, field casing, type-safe contracts |
 | `topics/authentication-authorization.md` | OIDC, JWT verification, token storage and backend-for-frontend, sessions, account flows, RBAC/ABAC, audit logging |
@@ -151,12 +151,12 @@ If your task matches no row, pick chapters by keyword from the **Topic index** b
 | `topics/security.md` | Access-control core rules, injection, SSRF and path traversal, XSS, CSRF and session cookies, CORS, headers and CSP, supply-chain trust, secrets, rate limiting |
 | `topics/testing.md` | Test types and the pyramid, per-concern negatives linking each owner, harness parity, proving a test can fail, test DBs and reset strategies, mocking, factories |
 
-## Topic map — how the chapters relate
+## Topic map — how the topics relate
 
-**Hub chapters** — almost everything connects to these; expect to touch them whatever you're doing:
+**Hub topics** — almost everything connects to these; expect to touch them whatever you're doing:
 `error-handling` · `security` · `configuration` · `data-integrity`
 
-**Clusters** — chapters that travel together:
+**Clusters** — topics that travel together:
 
 - **Data & Contracts** — `data-integrity` · `api-design` · `schema-evolution` (a schema change ripples through all three; keep DB, app schema, and API shape in sync)
 - **Failure & Robustness** — `error-handling` · `resilience` (the error hierarchy tells retry predicates and circuit breakers which failures are upstream ones; the operation decides whether a retry is safe)
@@ -166,7 +166,7 @@ If your task matches no row, pick chapters by keyword from the **Topic index** b
 - **Foundation** — `configuration` · `deployment`
 - **`testing`** and **`module-design`** cross-cut all of the above (every module has an interface, and the interface is the test surface).
 
-Most chapters end with a **Related Topics** list — follow those when a concern pulls in a neighbour.
+Most topics end with a **Related Topics** list — follow those when a concern pulls in a neighbour.
 
 ## Cross-cutting scenarios
 
@@ -181,7 +181,7 @@ Some work spans several topics at once and the synthesis lives in none of them. 
 
 ## Planning vs implementing
 
-If you're **planning** work, record which chapters apply: in a PRD's **Applicable
+If you're **planning** work, record which topics apply: in a PRD's **Applicable
 Standards** section, a ticket's `Standards:` line, or the plan itself. The implementing
-agent reloads those chapters, not the plan alone, which can't capture every standard. A
-fresh implementer is fine for a larger task, provided the plan names the chapters.
+agent reloads those topics, not the plan alone, which can't capture every standard. A
+fresh implementer is fine for a larger task, provided the plan names the topics.

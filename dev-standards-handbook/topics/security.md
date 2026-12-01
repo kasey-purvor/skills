@@ -323,7 +323,7 @@ A dependency runs with your app's privileges, so adding or updating one is a tru
 
 ## Rate Limiting
 
-Rate limiting restricts how many requests a client can make in a time window. It's the one defence in this chapter that genuinely scales with exposure: an internal tool on a private network with a handful of known users has nobody to rate-limit. It earns its keep when your API is publicly reachable, has unauthenticated endpoints (login and signup get brute-forced), or calls paid services downstream.
+Rate limiting restricts how many requests a client can make in a time window. It's the one defence in this topic that genuinely scales with exposure: an internal tool on a private network with a handful of known users has nobody to rate-limit. It earns its keep when your API is publicly reachable, has unauthenticated endpoints (login and signup get brute-forced), or calls paid services downstream.
 
 ### When You Need It
 
@@ -465,7 +465,7 @@ The core defences (parameterized queries, escaping, access control, real passwor
 - **Input validation** — see [Data Integrity](./data-integrity.md) for schema validation at boundaries, which narrows what reaches a query; parameterized queries and output escaping remain the primary defence against injection
 - **Error responses and information leakage** — see [Error Handling](./error-handling.md) for why you must never expose stack traces or internal error details
 - **How secrets reach the app** — see [Configuration](./configuration.md#secret-delivery-and-rotation) for platform injection versus a runtime fetch, and when a rotated value is seen
-- **Lockfiles, vulnerability scanning and install-time settings** — see [Deployment](./deployment.md#dependency-management), including the [install-time supply-chain controls](./deployment.md#install-time-supply-chain-controls) that enforce this chapter's trust policy
+- **Lockfiles, vulnerability scanning and install-time settings** — see [Deployment](./deployment.md#dependency-management), including the [install-time supply-chain controls](./deployment.md#install-time-supply-chain-controls) that enforce this topic's trust policy
 - **Secrets and personal data in logs** — see [Logging](./logging.md#dont-log) for what never to log, scrubbing, retention, and restricting who can read a log store
 - **Multi-tenant isolation** — see [Multi-Tenant Isolation](./multi-tenant-isolation.md) for tenant scoping, the RLS backstop, and cross-tenant access paths
 - **Authorization models, sessions, token storage, JWT verification and passwords** — see [Authentication & Authorization](./authentication-authorization.md), the canonical reference

@@ -142,9 +142,9 @@ Not all config is environment variables. Priority, highest first:
 
 ### Config Files for Tunables
 
-Use a config file for tunables that aren't secrets and read better nested, with every change reviewed as a diff. This chapter uses YAML; JSON works the same way. A file that ships inside the build artifact still changes only through a deploy; a value that must change at runtime needs a flag service or dynamic config (see [Deployment](./deployment.md#feature-flags)).
+Use a config file for tunables that aren't secrets and read better nested, with every change reviewed as a diff. This topic uses YAML; JSON works the same way. A file that ships inside the build artifact still changes only through a deploy; a value that must change at runtime needs a flag service or dynamic config (see [Deployment](./deployment.md#feature-flags)).
 
-A missing file is an error, not a cue to fall back to defaults: running on defaults nobody chose is the deferred failure this chapter exists to prevent. If the file is genuinely optional, make that an explicit setting.
+A missing file is an error, not a cue to fall back to defaults: running on defaults nobody chose is the deferred failure this topic exists to prevent. If the file is genuinely optional, make that an explicit setting.
 
 ```typescript
 // Zod 4 · yaml 2 — tunables from config/app-config.yaml

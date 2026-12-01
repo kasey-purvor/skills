@@ -3,7 +3,7 @@
 > **First, does this apply at all?** Product analytics is opt-in: it earns its keep
 > when you have paying customers or stakeholders asking "is anyone using X?". If
 > neither exists — an internal tool whose handful of users you can just ask — skip
-> this chapter. When you do adopt it, start small (5-10 intentional events); the
+> this topic. When you do adopt it, start small (5-10 intentional events); the
 > privacy rules (no PII in event properties, consent where the law requires it) are
 > firm whatever the scale. A product that promises its users anonymity limits what you
 > may capture at all: read Identity before adding any call.
@@ -39,7 +39,7 @@ analytics.capture('briefing_played');
 
 Events should be **intentional** — track specific actions you care about, not everything. "User clicked button" is noise. "User completed onboarding" is signal.
 
-**Name events by one convention, and never rename one.** This chapter uses `object_action`: snake_case, the object first, the verb in the past tense (`report_exported`, `onboarding_completed`). An event's name is effectively permanent, because renaming it splits its history into two events that no chart joins up. So the events live in one typed catalogue (the wrapper below), reviewed like any other code.
+**Name events by one convention, and never rename one.** This topic uses `object_action`: snake_case, the object first, the verb in the past tense (`report_exported`, `onboarding_completed`). An event's name is effectively permanent, because renaming it splits its history into two events that no chart joins up. So the events live in one typed catalogue (the wrapper below), reviewed like any other code.
 
 ### Identity
 

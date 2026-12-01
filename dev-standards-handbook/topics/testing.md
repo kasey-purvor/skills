@@ -13,7 +13,7 @@
 
 A payment endpoint takes an idempotency key so that a retry cannot charge twice. Its test sends the same request twice, asserts one charge, and passes. In production a client retries while its first request is still running, and the customer is charged twice. The test sent its requests one after the other, so the second always found the first one's stored result: it passed against the broken code too, and nobody had run it there to find out.
 
-That is the usual shape of an expensive test failure: not a missing test, but a green one that could not go red. A test proves something only when it runs under the production condition it claims to check and someone has watched it fail. This chapter covers that craft and routes each production concern to the chapter that owns what to assert.
+That is the usual shape of an expensive test failure: not a missing test, but a green one that could not go red. A test proves something only when it runs under the production condition it claims to check and someone has watched it fail. This topic covers that craft and routes each production concern to the topic that owns what to assert.
 
 ---
 
@@ -126,7 +126,7 @@ The pyramid doesn't mean E2E tests are less important — it means they're more 
 
 ## What to Test for Each Production Concern
 
-Each row names the negative a passing suite must prove, the harness that can prove it, and the chapter that owns what to assert. In the harness column, *pure* needs no database, *real DB as runtime role* drives the real app against a real database with the code under test connected as the application's own role (see **Harness Parity** below), and *live URL* probes a deployed environment from outside.
+Each row names the negative a passing suite must prove, the harness that can prove it, and the topic that owns what to assert. In the harness column, *pure* needs no database, *real DB as runtime role* drives the real app against a real database with the code under test connected as the application's own role (see **Harness Parity** below), and *live URL* probes a deployed environment from outside.
 
 | Concern | The negative to prove | Harness | What to assert |
 |---------|-----------------------|---------|----------------|
@@ -150,7 +150,7 @@ Each row names the negative a passing suite must prove, the harness that can pro
 
 ### Harness Parity and Proving a Test Can Fail
 
-**Harness parity.** A test proves a production property only when it runs under the production constraint that property depends on. Connect the code under test as the runtime role, never as the owner or a superuser: Postgres skips row-level security for superusers and `BYPASSRLS` roles, and for a table's owner unless the table is set to `FORCE ROW LEVEL SECURITY`, so a test connected that way never evaluates the policy it claims to test. The same rule covers the engine and major version you deploy (no SQLite standing in for Postgres, see **Options** below), at least two real connections for anything concurrent (the race barrier above), the production pool size when testing deadlock or pool exhaustion, the environment mode the app boots in, and the artifact you actually deploy (the deployed-unit rule above). The database setup below is the *how* that [Multi-Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) leaves to this chapter.
+**Harness parity.** A test proves a production property only when it runs under the production constraint that property depends on. Connect the code under test as the runtime role, never as the owner or a superuser: Postgres skips row-level security for superusers and `BYPASSRLS` roles, and for a table's owner unless the table is set to `FORCE ROW LEVEL SECURITY`, so a test connected that way never evaluates the policy it claims to test. The same rule covers the engine and major version you deploy (no SQLite standing in for Postgres, see **Options** below), at least two real connections for anything concurrent (the race barrier above), the production pool size when testing deadlock or pool exhaustion, the environment mode the app boots in, and the artifact you actually deploy (the deployed-unit rule above). The database setup below is the *how* that [Multi-Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) leaves to this topic.
 
 **Prove the test can fail.** A test you have never seen fail proves nothing. Write it before the fix and watch it go red against the missing behaviour. For a test that pins behaviour already correct, break the code on purpose (drop the guard, disable the policy, remove the filter), watch the test go red, then restore the code exactly. Run a new test of nondeterministic behaviour (a race, randomness, an encoding) several times in a row before trusting it. Mutation testing (Stryker for TypeScript, mutmut for Python) automates the break-it step across a suite, if you want it.
 
@@ -239,7 +239,7 @@ async def clean_db(owner_db):
     await owner_db.truncate_all()
 ```
 
-In pytest-asyncio's default strict mode, async fixtures need `@pytest_asyncio.fixture` (as here) and async tests need `@pytest.mark.asyncio`: an unmarked `async def test_…` is not run (and fails outright on pytest 8.4+), and a plain `@pytest.fixture` on an `async def` is never awaited. Setting `asyncio_mode = "auto"` covers both, and the async test examples in this chapter assume it. Tests that use a session-loop fixture must run on that loop too, so set `asyncio_default_test_loop_scope = "session"`.
+In pytest-asyncio's default strict mode, async fixtures need `@pytest_asyncio.fixture` (as here) and async tests need `@pytest.mark.asyncio`: an unmarked `async def test_…` is not run (and fails outright on pytest 8.4+), and a plain `@pytest.fixture` on an `async def` is never awaited. Setting `asyncio_mode = "auto"` covers both, and the async test examples in this topic assume it. Tests that use a session-loop fixture must run on that loop too, so set `asyncio_default_test_loop_scope = "session"`.
 
 **Options:** Testcontainers is the default: it runs the same Postgres/MySQL version you deploy, in Docker. PGlite (Postgres compiled to WebAssembly, in-process) is fast for single-connection query logic, but it is single-user and single-connection (pglite-socket's multi-connection mode multiplexes that one connection, so it does not change this), so it cannot exercise concurrency, row locks, pool behaviour or the race barrier above. A dedicated test database in your cloud also works. Don't substitute SQLite in-memory for a Postgres stack: it has no row-level security (RLS), no Postgres `jsonb` semantics and no `FOR UPDATE`, so tests pass that production fails.
 
@@ -440,7 +440,7 @@ const testUser = UserSchema.parse({
 
 ## Related Topics
 
-Each production concern's owning chapter is linked from the table in **What to Test for Each Production Concern**; the entries here are for the craft.
+Each production concern's owning topic is linked from the table in **What to Test for Each Production Concern**; the entries here are for the craft.
 
 - **Seams and test doubles** — [Module Design](./module-design.md#structuring-around-dependencies) decides which dependencies get a real stand-in, an in-memory port fake or an HTTP mock, and why tests are replaced rather than layered when modules merge.
 - **The incidents behind these rules** — [Pitfalls](./pitfalls.md#when-writing-tests) covers the test pool that hid a deadlock, the teardown that failed a green run, the tamper test that flipped a dead bit, and high-value tests gated out of CI.

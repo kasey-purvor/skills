@@ -1,8 +1,8 @@
 # Pitfalls
 
-Two kinds of entry live here. **Anti-patterns** were observed in real codebases during production readiness assessments, and are grouped by what you're building. Each is named, brief, and references the relevant handbook chapter for the correct approach. **Traps** are behaviours of the tools and machines every repo shares: Claude Code and its harness, Codex, Linear, the scraping and search services, git and GitHub, and the machines. The traps come after the anti-patterns, grouped by tool.
+Two kinds of entry live here. **Anti-patterns** were observed in real codebases during production readiness assessments, and are grouped by what you're building. Each is named, brief, and references the relevant handbook topic for the correct approach. **Traps** are behaviours of the tools and machines every repo shares: Claude Code and its harness, Codex, Linear, the scraping and search services, git and GitHub, and the machines. The traps come after the anti-patterns, grouped by tool.
 
-**How to use:** Read the traps before the first command of a piece of work, unless a hook put this chapter's lines in your context when you started: then you have read them. Scan the relevant anti-pattern section before starting work. If you recognise a pattern you're about to create, stop and check the referenced topic file for the correct approach.
+**How to use:** Read the traps before the first command of a piece of work, unless a hook put this topic's lines in your context when you started: then you have read them. Scan the relevant anti-pattern section before starting work. If you recognise a pattern you're about to create, stop and check the referenced topic file for the correct approach.
 
 **These are guardrails, not rules.** Some situations genuinely call for what looks like a pitfall (e.g., a module-level singleton for a truly global resource). The point is to make it a conscious choice rather than an accidental default.
 
@@ -16,7 +16,7 @@ YYYY-MM-DD · [tags] · <symptom, plainly> → <fix or rule> · <named fields>
 - **The date** comes first. For an anti-pattern it is the day the entry was first written. For a trap it is the day the trap was first seen.
 - **The tags** name the areas the entry is about, in square brackets with commas between: `[testing, ci]`. Lower case, with hyphens for spaces. Use a tag already in this file before you make a new one.
 - **The headline** is the symptom, plainly, then an arrow, then the fix or rule. It must make sense by itself: at the start of a session a script shows agents each line up to its first named field, and nothing after it. So a line is one physical line, never wrapped.
-- **The named fields** come last. `see:` names the chapters that hold the full approach. A trap also carries `seen: N`, the number of times it has bitten, and `source:`, how it is known (measured, read in code, an agent's word, or the human said).
+- **The named fields** come last. `see:` names the topics that hold the full approach. A trap also carries `seen: N`, the number of times it has bitten, and `source:`, how it is known (measured, read in code, an agent's word, or the human said).
 - **The detail** goes beneath the line, indented. An anti-pattern's detail is its description and its **Instead:** paragraph.
 
 **Where a trap belongs.** A trap about one repo belongs in that repo's `docs/pitfalls.md`, not here. The test: would it bite in a different repo too? Then it lives here. The same trap again raises its `seen` count. It never gets a second line.
@@ -173,7 +173,7 @@ YYYY-MM-DD · [tags] · <symptom, plainly> → <fix or rule> · <named fields>
 
 The engineering guidance lives in [Front-end Development](./frontend-development.md) and
 the observable-fault catalogue in [Front-end Patterns](./frontend-patterns.md).
-Read the chapter's component-boundary and state sections for structural work and the
+Read Front-end Development's component-boundary and state sections for structural work and the
 catalogue for observable interface faults. These reminders identify friction; they
 are not file-size thresholds or a mandatory hook/utility/component split.
 

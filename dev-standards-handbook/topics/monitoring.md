@@ -1,6 +1,6 @@
 # Monitoring
 
-> **Calibrate to the context.** This chapter describes the full observability stack —
+> **Calibrate to the context.** This topic describes the full observability stack —
 > the shape it takes for a team operating a service that real users depend on. Most
 > apps need a slice of it, not all of it. The cheapest slice is an external uptime check
 > plus an error tracker, which catch "it's down" and "it's throwing" for almost no work;
