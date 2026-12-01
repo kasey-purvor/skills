@@ -124,7 +124,7 @@ Only if proposals survive selection, send one short message, grouped by destinat
 ## Write
 
 - **Repo changes** (rulings, pitfalls, vocabulary entries, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes. If a reviewer is sent at the change, give it the same list in its brief: the review comes before the pull request exists.
-- **Handbook lines, and any skill edits the human asked for,** land as one change in the skills repo (`~/.agents/skills`). Leave it uncommitted: the human commits and pushes it from their own profile.
+- **Handbook lines, and any skill edits the human asked for,** land as one commit in the skills repo (`~/.agents/skills`). Commit only your own lines, and never push: a push is the human's, from their own profile.
 
 ## Never copy a secret
 

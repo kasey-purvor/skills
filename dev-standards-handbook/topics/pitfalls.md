@@ -23,7 +23,7 @@ YYYY-MM-DD · [tags] · <symptom, plainly> → <fix or rule> · <named fields>
 
 **Traps are an inbox, not an archive.** A line that carries `seen:` stays, with its count, until the trap is fixed at its source: a hook, a script, a preflight step or the skill that covers the tool now stops it. Then the line is deleted. A high count is the sign it is worth fixing. An anti-pattern carries no `seen:`. It is a standing entry, and is not deleted that way.
 
-**Who writes a trap line.** Only the `session-wrap-up` skill, and only lines (and deletions) the human says yes to. They land as one commit in the skills repo, which the human makes and pushes from their own profile. Builders and reviewers report traps; they never edit this file. An anti-pattern is added or changed only when the human asks for it.
+**Who writes a trap line.** Only the `session-wrap-up` skill, and only lines (and deletions) the human says yes to. They land as one commit in the skills repo, which the wrap-up makes locally and never pushes: a push is the human's, from their own profile. Builders and reviewers report traps; they never edit this file. An anti-pattern is added or changed only when the human asks for it.
 
 ---
 
