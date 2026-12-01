@@ -25,7 +25,11 @@ Calibrate rigor to the project and risk. The handbook owns topic guidance: use i
 ## Assess and verify
 
 - Requirements: identify missing/incorrect behaviour and material unintended changes. Separate implementation defects from proposed specification improvements.
-- Test quality: check that assertions pin required behaviour and would detect the relevant defect. Inspect available failing-then-passing evidence where TDD is required; a green suite does not establish test order. Record missing evidence as a verification gap. Never weaken, skip or rewrite a test simply to obtain green.
+- Test quality: check that assertions pin required behaviour and would detect the relevant defect. Inspect available failing-then-passing evidence where TDD is required; a green suite does not establish test order. Record missing evidence as a verification gap. Never weaken, skip or rewrite a test simply to obtain green. Then ask of each test the change adds whether it earns its place, and report one that does not as a finding:
+  - **Who would notice?** If the thing broke, would someone see it at once, with nothing wrong merged or shipped? Then it needs no kept test. A protection always does.
+  - **Already proved?** Search the neighbouring tests for one that proves the same thing.
+  - **Cheapest proof?** A case that starts a whole program, builds a repository or waits out a real timeout, where a function call with made-up input would prove the same.
+  - **Left behind?** Code the change replaced that is still there, with its tests.
 - Standards and maintainability: apply the selected topics and repository conventions with concrete consequences, avoiding personal style preferences. Existing lint/type checks supply their own results; avoid duplicating their routine output as findings.
 
 Verify findings against current source and, where useful and authorised, a focused test or reproduction. Separate confirmed findings from unresolved leads. Test execution does not grant permission for production mutations or messages to real recipients. Browser work belongs to [verify-frontend-change](../verify-frontend-change/SKILL.md); code inspection is not browser coverage.

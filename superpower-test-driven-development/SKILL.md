@@ -250,6 +250,18 @@ Test is RED and you're about to edit the TEST (not the code):
   Never weaken, skip, or swallow to reach green.
 ```
 
+## Before You Hand Over — Keep Only What Earns Its Place
+
+A test helps you build, and then it runs on every change for ever. Before you report, go back over the tests you wrote. This is about tests that are green: deleting or loosening a red test is still faking the result.
+
+- **Write the code so its decision can be called.** A script that runs from top to bottom can only be tested by running all of it. Put the deciding in a function, test that with made-up input, and keep one or two runs of the whole program for what depends on the real tools.
+- **Never wait out a real timeout.** Make the timeout a setting, and give the test a few milliseconds.
+- **Merge cases that take the same path.** Six inputs through one line of code are one case, or one table.
+- **When your change replaces something, delete what it replaced, with its tests.** That is not weakening a test.
+- **Not everything earns a kept test.** If it broke, would someone see it at once, with nothing wrong merged or shipped? A developer's launcher is the usual case. Keep one test that it works, build its edge cases test-first if that helps you, and delete those tests before you hand over. The same goes for a fix: write the failing test, make the fix, then decide whether the test stays. A test of a protection (who may see or do what) always stays.
+
+In your report, list each test you deleted or did not keep, with one line of reason.
+
 ## Good Tests
 
 | Quality | Good | Bad |
@@ -257,6 +269,8 @@ Test is RED and you're about to edit the TEST (not the code):
 | **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
 | **Clear** | Name describes behavior | `test('test1')` |
 | **Shows intent** | Demonstrates desired API | Obscures what code should do |
+| **Cheapest proof** | Calls the decision with made-up input | Starts a whole program, or builds a repository, for each case of one rule |
+| **No real waiting** | The timeout is a setting, milliseconds in the test | Sleeps, or waits for a real timeout to run out |
 
 ## Why Order Matters
 
@@ -394,9 +408,10 @@ Before marking work complete:
 - [ ] All tests pass
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
+- [ ] Edge cases and errors covered, where a failure would be silent or would cost something
 - [ ] Nothing on the forbidden list was used to reach green
 - [ ] Expected values are hand-derived, not recomputed by the code under test
+- [ ] Went back over the tests you wrote, and each one kept earns its place
 
 Can't check all boxes? Go back and close the gap before you report done.
 
@@ -413,7 +428,7 @@ Can't check all boxes? Go back and close the gap before you report done.
 
 Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
 
-Never fix bugs without a test.
+Never fix bugs without a test. Whether that test stays once the fix is in is settled by "Before You Hand Over" above.
 
 ## Testing Anti-Patterns
 
