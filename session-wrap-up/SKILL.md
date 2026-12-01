@@ -1,12 +1,12 @@
 ---
 name: session-wrap-up
-description: Review a session's transcript for worthwhile, durable rulings, traps and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
+description: Review a session's transcript for worthwhile, durable rulings, traps, vocabulary terms and corrections to the repo's instructions. Propose only those that earn a place in the relevant docs; a review may yield no proposals. Use at a stream's close, before a handoff, after `to-issues` has published a plan's tickets, or when the human asks to review a session for decisions and traps. Also offer it, in one line, when the human signals they are wrapping up (wrapping up, closing, done for today, signing off); start it only on a yes.
 argument-hint: "Optional: 'skill edits' to also look for corrections to skills"
 ---
 
 # Session wrap-up
 
-Preserve only what will materially help future work: durable rulings, non-obvious traps, and lines in the repo's instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt.
+Preserve only what will materially help future work: durable rulings, non-obvious traps, terms the vocabulary lacks, and lines in the repo's instructions proved wrong. There is no quota for proposals or destinations. If nothing qualifies, say "No durable additions warranted" and stop without an approval prompt.
 
 ## When
 
@@ -37,7 +37,7 @@ In the output, `USER` is the human, word for word, messages typed mid-turn inclu
 
 **Will it fit?** The script's last line gives the arithmetic: this session's context, plus the extract, as a share of the window. Read the extract yourself by default. When that total is over 75%, tell the human the figure and offer a reader instead. It takes several minutes, so send one only on a yes. If the total will not fit at all, say so and let the human choose; never compact on your own.
 
-**Sending a reader.** One subagent on Opus at extra-high effort. It finds candidates and changes nothing; you still do the selecting, checking, routing and asking. Give it the extract's full path, the layout of the file as described above, and the six kinds under "Look for candidates" below, copied word for word. Tell it to:
+**Sending a reader.** One subagent on Opus at extra-high effort. It finds candidates and changes nothing; you still do the selecting, checking, routing and asking. Give it the extract's full path, the layout of the file as described above, and the kinds under "Look for candidates" below, copied word for word. Tell it to:
 
 - read the whole file in order, first line to last, and nothing else: no skimming, no searching in place of reading, no repo files and no tickets;
 - be inclusive, since you filter: a doubtful candidate goes in marked "unsure", and one the session already recorded goes in marked "already handled";
@@ -55,6 +55,7 @@ For each one, say what happened in plain words and which moment in the session i
 4. **Instruction gaps or errors in the repo:** instructions in the repo's own files that this session demonstrated were missing, ambiguous or wrong. A gap in a skill is not a candidate unless the human asked for skill edits (see "Skill edits, only when asked").
 5. **Decisions, changes of scope and blockers that never reached their ticket.** This is the second chance to record them.
 6. **Lines in the repo's agent instructions that this session made untrue or out of date:** a command, an environment, a rule or a part of the stack changed, or the setup has stopped fitting the project (it is about to go live, for example).
+7. **Terms the vocabulary lacks or has wrong:** a word for something in the product that the human settled or corrected in this session, including a word they said not to use, when `CONTEXT.md` has no entry for it or its entry says otherwise.
 
 Builders report their traps at the end of their final reports (what bit, the fix, roughly how long it cost). Those reports are kept whole where the main session received them, as `AGENT-MSG`. A final report that never arrived is kept in that subagent's part at the end.
 
@@ -70,7 +71,7 @@ An observation earns a proposal only if it adds specific, durable information th
 
 ## Check what is already there
 
-Read `docs/rulings.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill). A repo set up before the rulings file was renamed still has it as `docs/decisions.md`: use the file the repo has.
+Read `CONTEXT.md`, `docs/rulings.md`, `docs/pitfalls.md`, the ADRs in `docs/adr/` and the tool and machine sections of the handbook's `topics/pitfalls.md` (in the `dev-standards-handbook` skill). A repo set up before the rulings file was renamed still has it as `docs/decisions.md`: use the file the repo has.
 
 Then look for these four cases. For each, propose what the repo's `docs/agents/domain.md` rules (for a handbook line, what the top of `topics/pitfalls.md` rules):
 
@@ -86,6 +87,7 @@ List any other trap lines that look ready for deletion, so the files shrink. Onl
 | Found                                                                     | Goes to                                                                                              |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | A ruling                                                                  | `docs/rulings.md`. If it passes the ADR test in the repo's `docs/agents/domain.md` (the `docs/adr/` row of its table of files), offer an architecture decision record (ADR) instead |
+| A term the vocabulary lacks or has wrong                                  | `CONTEXT.md`, as an entry in the shape the repo's `docs/agents/domain.md` gives                      |
 | A qualifying repo-specific constraint or trap                             | `docs/pitfalls.md`                                                                                   |
 | A qualifying trap in a shared tool or machine                             | the handbook's `topics/pitfalls.md`, under its tool's heading                                            |
 | A wrong instruction in the repo                                           | a proposed edit to that file                                                                         |
@@ -102,11 +104,11 @@ When the human asked for skill edits on invoking this skill, in any words, add o
 
 ## Ask, line by line
 
-Only if proposals survive selection, send one short message, grouped by destination. Each item is a proposed line in the shape `docs/agents/domain.md` gives, a targeted instruction edit, or a proposed deletion, numbered so the human can answer "1 yes, 2 no…". That document rules on a line's tags, its headline and where its detail goes. State what useful new information each adds and why it belongs there. Write it in plain English and gloss every ticket id and file name the first time. Anything the human declines is dropped.
+Only if proposals survive selection, send one short message, grouped by destination. Each item is a proposed line or vocabulary entry in the shape `docs/agents/domain.md` gives, a targeted instruction edit, or a proposed deletion, numbered so the human can answer "1 yes, 2 no…". That document rules on a line's tags, its headline and where its detail goes. State what useful new information each adds and why it belongs there. Write it in plain English and gloss every ticket id and file name the first time. Anything the human declines is dropped.
 
 ## Write
 
-- **Repo changes** (rulings, pitfalls, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes. If a reviewer is sent at the change, give it the same list in its brief: the review comes before the pull request exists.
+- **Repo changes** (rulings, pitfalls, vocabulary entries, instruction fixes and deletions) land in one pull request of their own, so they are easy to identify. Its body lists each approved change under "Approved in a session wrap-up on <date>", so a reviewer can see the human said yes. If a reviewer is sent at the change, give it the same list in its brief: the review comes before the pull request exists.
 - **Handbook lines, and any skill edits the human asked for,** land as one change in the skills repo (`~/.agents/skills`). Leave it uncommitted: the human commits and pushes it from their own profile.
 
 ## Never copy a secret
