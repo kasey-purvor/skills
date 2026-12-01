@@ -46,4 +46,4 @@ Return:
 - Screenshot/trace paths, meaningful browser errors, reproduction steps, data changes and records left behind. Exclude credentials, session files and raw action-link tokens.
 - Confirmed findings ranked by impact using [review-findings.md](../review-code-change/review-findings.md), plus coverage gaps and blockers.
 
-Claim completion only to the extent supported by the evidence. A material unverified prerequisite/state yields a partial or blocked result rather than a full pass. After fixes, rerun affected journeys against the new revision with fresh evidence. Recheck wider behaviour only when the fix invalidates earlier coverage.
+Claim completion only to the extent supported by the evidence. A material unverified prerequisite/state yields a partial or blocked result rather than a full pass. After fixes, nothing is rerun unless the human explicitly asks for a recheck. When they do, rerun the affected journeys against the new revision with fresh evidence, and recheck wider behaviour only when the fix invalidates earlier coverage.

@@ -424,6 +424,9 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
 2026-11-18 · [claude-code] · A subagent given a `name` when spawned from an interactive session runs as a teammate, and the `skills:` in its definition are not loaded into it (0 of 9 named builders had them; unnamed ones did, and so did named ones spawned from `claude -p`) → the definition must tell the agent to check for those skills and load any that is missing, as `builder.md` now does · seen: 1 · source: measured
 2026-11-24 · [claude-code, playwright] · The Playwright browser tools write a `.playwright-mcp/` folder into the session's starting folder and refuse to save a screenshot anywhere else ("outside allowed roots") → save there, then move the files out, and git-ignore the folder in any repo a session drives a browser from · seen: 3 · source: measured
+2026-11-27 · [claude-code] · A `!` command typed while the agent is mid-turn reaches the agent as a message and is not run → run it once the agent has stopped, or in another terminal without the `!`, and check afterwards that it ran · seen: 1 · source: measured
+2026-11-28 · [claude-code] · A named subagent's final report can reach the session hours late, in one batch with other reports and cut off at 16,000 characters, or not at all → spawn a subagent unnamed when its report matters, or read its last message from its transcript in the session's `subagents/` folder · seen: 1 · source: measured
+2026-11-28 · [claude-code] · A background subagent that runs a command needing approval waits for ever when nobody is at the keyboard, and reports nothing → say in its brief to run nothing that needs approval, and stop one that has sat in a single command for 20 minutes · seen: 1 · source: measured
 
 ---
 
@@ -447,7 +450,7 @@ Nothing yet.
 
 ## Git and GitHub
 
-Nothing yet.
+2026-11-30 · [git, gitleaks] · gitleaks 8.30 prints "no leaks found" and exits 0 when the `git` command it runs fails (a bad `--log-opts`, or git's colour forced on), so a broken scan looks clean → prove a scan in a test with a planted secret, and treat an `ERR` line in its output as a failure · seen: 1 · source: measured
 
 ---
 
@@ -460,3 +463,5 @@ Nothing yet.
 2026-11-13 · [spark, ssh] · `ssh spark` now and then fails with "Connection timed out during banner exchange" while the box is healthy → retry, with `-o ConnectTimeout=30` · seen: 1 · source: measured
 2026-11-13 · [docker] · A file bind-mounted on its own into a container still shows the old contents after the file is replaced by a copy (`tar`, `scp`), so a reload reads nothing new → restart the container, or mount the folder · seen: 1 · source: measured
 2026-11-24 · [hal, networking, testing] · On `hal`, a connection to a closed localhost port sometimes hangs for minutes instead of being refused (WSL2 with mirrored networking; it comes and goes) → a "service is down" test or check must use a listener it controls (one that refuses, one that accepts and never answers), never a closed port, and a local failure path may run to its full timeout · seen: 2 · source: measured
+2026-11-30 · [hal, claude-code] · The shell behind the Bash tool on `hal` is zsh, so an unquoted `*` that matches no file aborts the whole command with "no matches found" (`grep --include=*.json`, a `for` loop over a pattern) → quote every pattern that is meant for the program and not for the shell · seen: 1 · source: measured
+2026-12-01 · [hal, ssh] · When no key agent is running on `hal`, a login that cannot prompt fails with "Permission denied (publickey)" straight after "Server accepts key", because the key `~/.ssh/id_ed25519` has a passphrase → check `SSH_AUTH_SOCK=/tmp/kasey-ssh-agent.sock ssh-add -l`; if it holds no key, ask Kasey to run `ssh-agent -a /tmp/kasey-ssh-agent.sock` and then `ssh-add` with that socket · seen: 1 · source: measured
