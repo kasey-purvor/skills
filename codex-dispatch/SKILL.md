@@ -15,7 +15,7 @@ config to change one run. See the current defaults with `sed -n '1,8p' ~/.codex/
 | Need | Shape |
 |---|---|
 | A quick answer or inspection | One-off: foreground, `-s read-only`, `--ephemeral` |
-| A plan or a review | Sub-agent: read-only, `gpt-6.1-sol` at `xhigh`, `plan` or `review` schema |
+| A plan or a review | Sub-agent: read-only, the latest Sol at `xhigh`, `plan` or `review` schema |
 | Code written and committed | Sub-agent: background, dedicated worktree, `build` schema |
 
 ## One-off command
@@ -34,9 +34,11 @@ thread id, token use and working-tree state when the run ends.
 
 ```bash
 K=~/.claude/skills/codex-dispatch
+# The latest Sol the account lists (see Models below).
+SOL=$(jq -r '.models[].slug' "${CODEX_HOME:-$HOME/.codex}/models_cache.json" | grep -- '-sol$' | sort -V | tail -1)
 $K/scripts/codex-run.sh --name con-123-build --dir /abs/path/.claude/worktrees/con-123 \
   --out "$SCRATCH" --prompt-file "$SCRATCH/con-123-brief.md" \
-  --schema $K/templates/build.schema.json --model gpt-6.1-sol --effort xhigh
+  --schema $K/templates/build.schema.json --model "$SOL" --effort xhigh
 ```
 
 - **Run builds in the background** with your harness's background option, such as Claude
@@ -70,9 +72,14 @@ $K/scripts/codex-run.sh --name con-123-build --dir /abs/path/.claude/worktrees/c
 ## Models
 
 List what the account offers with
-`jq -r '.models[] | "\(.slug)\t\(.description)"' ~/.codex/models_cache.json`.
-Use `gpt-6.1-sol` at `xhigh` effort for planning, building and review. `gpt-6-astra` was
-the frontier model when this was written: use it only when the human asks for it.
+`jq -r '.models[] | "\(.slug)\t\(.description)"' "${CODEX_HOME:-$HOME/.codex}/models_cache.json"`.
+Use the latest Sol at `xhigh` effort for planning, building and review: the highest-numbered
+`-sol` slug in that list, which the `SOL=` line above finds. No version is written here, on
+purpose. The list is written by whichever Codex fetched it last, and the background server
+can be newer than the command-line tool. If a run ends at once with `model_not_found`
+("not supported when using Codex"), the command-line tool is too old for that model: use the
+next Sol down for that run and tell the human the tool needs updating (`codex update`).
+An Astra model is the frontier one: use it only when the human asks for it.
 `gpt-6-luna` suits research and one-offs. Effort runs from `low` to `max`. Low effort on an easy task often skips reasoning,
 so expect no reasoning summaries there.
 

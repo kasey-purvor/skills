@@ -432,7 +432,7 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
 ## Codex
 
-Nothing yet.
+2026-12-01 · [codex] · A `codex exec` run is refused a model the Codex app offers, with `model_not_found` ("not supported when using Codex with a ChatGPT account") → the `codex` command on the path is older than the app's background server, and `codex update` cannot update it; run OpenAI's installer again (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`) and check `codex --version` · seen: 1 · source: measured
 
 ---
 
