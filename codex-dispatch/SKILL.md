@@ -78,7 +78,8 @@ Use the latest Sol at `xhigh` effort for planning, building and review: the high
 purpose. The list is written by whichever Codex fetched it last, and the background server
 can be newer than the command-line tool. If a run ends at once with `model_not_found`
 ("not supported when using Codex"), the command-line tool is too old for that model: use the
-next Sol down for that run and tell the human the tool needs updating (`codex update`).
+next Sol down for that run and tell the human the tool needs installing again with OpenAI's
+installer (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`); `codex update` cannot update it.
 An Astra model is the frontier one: use it only when the human asks for it.
 `gpt-6-luna` suits research and one-offs. Effort runs from `low` to `max`. Low effort on an easy task often skips reasoning,
 so expect no reasoning summaries there.
