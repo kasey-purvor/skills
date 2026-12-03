@@ -371,6 +371,13 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
   **Instead:** treat mode-selecting env files as mutually exclusive with the test loop: park or remove them before running the suite, and document the exclusivity in the runbook that applies them — the failure is invisible from the test output alone. See [Configuration](./configuration.md#testing-configuration).
 
+### The Tab That Never Loses Focus
+2026-12-03 · [testing, e2e, playwright] · Playwright gives every Chromium tab emulated focus, so a test of what a tab does when it comes back to the front never sees it leave → in that test use full Chromium and turn focus emulation off for the tab that should lose focus · see: testing.md
+
+  A test of a tab returning to the front, such as a session recheck on focus, passes or fails without focus ever moving: `document.hasFocus()` stays true in every page, so the code under test never sees the tab leave.
+
+  **Instead:** run that test with `channel: 'chromium'`, open a Chrome DevTools Protocol session on the page that should lose focus and send `Emulation.setFocusEmulationEnabled` with `enabled: false`, bring the other page to the front, and wait until `document.hasFocus()` is false in the first before acting. See [Testing](./testing.md).
+
 ---
 
 ## When Merging a Pull Request
@@ -424,15 +431,20 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
 2026-11-18 · [claude-code] · A subagent given a `name` when spawned from an interactive session runs as a teammate, and the `skills:` in its definition are not loaded into it (0 of 9 named builders had them; unnamed ones did, and so did named ones spawned from `claude -p`) → the definition must tell the agent to check for those skills and load any that is missing, as `builder.md` now does · seen: 1 · source: measured
 2026-11-24 · [claude-code, playwright] · The Playwright browser tools write a `.playwright-mcp/` folder into the session's starting folder and refuse to save a screenshot anywhere else ("outside allowed roots") → save there, then move the files out, and git-ignore the folder in any repo a session drives a browser from · seen: 3 · source: measured
-2026-11-27 · [claude-code] · A `!` command typed while the agent is mid-turn reaches the agent as a message and is not run → run it once the agent has stopped, or in another terminal without the `!`, and check afterwards that it ran · seen: 1 · source: measured
+2026-11-27 · [claude-code] · A `!` command typed while the agent is mid-turn reaches the agent as a message and is not run → run it once the agent has stopped, or in another terminal without the `!`, and check afterwards that it ran · seen: 2 · source: measured
 2026-11-28 · [claude-code] · A named subagent's final report can reach the session hours late, in one batch with other reports and cut off at 16,000 characters, or not at all → spawn a subagent unnamed when its report matters, or read its last message from its transcript in the session's `subagents/` folder · seen: 1 · source: measured
 2026-11-28 · [claude-code] · A background subagent that runs a command needing approval waits for ever when nobody is at the keyboard, and reports nothing → say in its brief to run nothing that needs approval, and stop one that has sat in a single command for 20 minutes · seen: 1 · source: measured
+2026-12-02 · [claude-code, codex] · Claude Code's scratchpad folder spells the project path with a hyphen for each `/` and `_` (`-home-kasey-dev-wsl-Cloud-assist-Org-assist`), so a brief or a Codex agent that "corrects" it writes logs where nobody looks → copy the path exactly, and say in the brief that the spelling is deliberate · seen: 2 · source: measured
+2026-12-02 · [claude-code] · `pkill -f <pattern>` in a Bash tool call matches that call's own shell, whose command line holds the pattern, so the call kills itself (exit code 144) and nothing after it runs → write the pattern so it cannot match itself, such as `pkill -f '[t]rial-switcher'` · seen: 3 · source: measured
+2026-12-02 · [claude-code, codex, hooks] · The orientation hook (`~/.claude/hooks/orient-gate.sh`, run by Claude Code and Codex) refuses reads on a branch behind `origin/main`, including a prototype or trial kept behind on purpose, and merging `main` to get past it changes what was meant to stay put → bypass one call with `CLAUDE_SKIP_ORIENT_GATE=1`, or read with `git show <branch>:<path>` · seen: 2 · source: measured
 
 ---
 
 ## Codex
 
 2026-12-01 · [codex] · A `codex exec` run is refused a model the Codex app offers, with `model_not_found` ("not supported when using Codex with a ChatGPT account") → the `codex` command on the path is older than the app's background server, and `codex update` cannot update it; run OpenAI's installer again (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`) and check `codex --version` · seen: 1 · source: measured
+2026-12-03 · [codex] · Codex keeps its settings, model list and session transcripts in `$CODEX_HOME`, which a profile can set (`~/.codex-work` in the work profile), so reading or editing `~/.codex` from such a terminal uses another profile's files: a model list weeks old, a setting that changes nothing → run `echo $CODEX_HOME` first and use that folder · seen: 2 · source: measured
+2026-12-03 · [codex] · `codex exec` warns "Combined user instructions use … bytes, above the 32768-byte `project_doc_max_bytes` setting" when a repo's `AGENTS.md` and the global one together pass 32 KiB, yet the limit applies only to the repo's file, which arrives whole while it alone is under 32 KiB → ignore the warning until the repo's file nears the limit; to see what an agent was given, search its session transcript, never ask a model to recall it · seen: 1 · source: measured
 
 ---
 
@@ -451,6 +463,7 @@ Nothing yet.
 ## Git and GitHub
 
 2026-11-30 · [git, gitleaks] · gitleaks 8.30 prints "no leaks found" and exits 0 when the `git` command it runs fails (a bad `--log-opts`, or git's colour forced on), so a broken scan looks clean → prove a scan in a test with a planted secret, and treat an `ERR` line in its output as a failure · seen: 1 · source: measured
+2026-12-02 · [github, linear] · When GitHub never starts CI on a pull request, closing and reopening it sends the event again and can start it, but Linear's GitHub link then moves the tickets it closes back to In Progress, sometimes after they are Done → after a reopen, check those tickets' status once the pull request has merged · seen: 1 · source: measured
 
 ---
 
