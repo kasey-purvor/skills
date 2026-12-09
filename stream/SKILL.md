@@ -43,6 +43,7 @@ The orchestrator runs the stream: the stream ticket, the pane pins and the close
 
 ## Running a stream
 
+- **Plan few, large lanes.** Group related tickets into as few lanes as will still review well: tickets that build on one another, or change the same code, share a lane. Every lane pays the same fixed cost (a review, a fix round, full checks and CI), so reviews run once per lane, never once per ticket, and many small lanes make a stream slow. Give a ticket a lane of its own only when the lane's review would otherwise be too big to trust, or when that ticket has to wait for the human.
 - **Pin it.** Follow the Ticket Panel section of the shared global instructions (`CLAUDE.md`, also loaded by Codex), the one place the pane rules live: the stream ticket first, then each ticket as it is picked up, and nothing is detached unless the human asks.
 - **Keep the Session line current.** It names the session running the stream, so other agents know who to message. A session picking up an existing stream sets it to its own name.
 - **The description is the plan.** Update it when the plan changes, Touches included.
