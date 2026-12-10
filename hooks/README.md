@@ -141,6 +141,23 @@ serves all three profiles. Codex runs `context-inject.py` as well: each Codex pr
 The `Notification` hook is a one-line command in the settings file, not a script here:
 it plays the Windows exclamation sound when Claude Code is waiting for input.
 
+## On another machine
+
+- Link `~/.claude/hooks` to this folder, and register the scripts in
+  `~/.claude/settings.json` as the Install section shows, writing out every `--part`
+  line in full. The `Notification` hook plays a Windows sound and is optional.
+- **The paths may need adjusting.** They follow Kasey's layout: the settings commands
+  call `~/.claude/hooks/`, `superpower-using-superpowers-session-start.sh` reads
+  `~/.claude/skills/superpower-using-superpowers/SKILL.md`, and `context-inject.py`
+  reads the handbook from `~/.claude/skills/dev-standards-handbook/topics`
+  (`CLAUDE_CONTEXT_HANDBOOK` overrides it). With this repo cloned to `~/.claude/skills`
+  they work unchanged; anywhere else, an agent doing the setup can work them out.
+- They need `git`, `jq` and `python3`. Run `bash test.sh` afterwards to check them.
+- `orient-gate.sh` acts in every git repo: it fast-forwards a `main` clone that is behind
+  `origin/main`, and refuses reads on a branch that is behind `main`. The write guard acts
+  only in a repo with a `.claude/worktrees/` folder, and `context-inject.py` only in one
+  with `docs/agents/domain.md`. The `set-up-sdlc` skill sets a repo up for both.
+
 ## Test
 
 `bash test.sh` — builds throwaway repos with a local bare "origin" (offline) in a temp

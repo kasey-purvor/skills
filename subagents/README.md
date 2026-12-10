@@ -20,3 +20,9 @@ Claude Code takes a folder in `skills/` as a skill only when a `SKILL.md` sits d
 | `ticket-reviewer.md` | Reviews a finished change against its ticket, its tests and the handbook. | `review-code-change/against-ticket.md` |
 | `bug-hunter.md` | Reads the code of a finished change, looking for bugs. | `review-code-change/bug-hunt.md` |
 | `frontend-verifier.md` | Drives the running app through the journeys a change affects. It fixes nothing. | `verify-frontend-change` |
+
+## On another machine
+
+- Link `~/.claude/agents` to this folder, or copy the `.md` files into it.
+- **The paths need adjusting.** Each definition loads its procedure from `/home/kasey/.agents/skills/...`, a path on Kasey's machine: it is this repo, reached through a `~/.agents/skills` link. Change them to wherever this repo is cloned; `grep -rn /home/kasey` in this folder finds every one. An agent doing the setup can work them out.
+- They need the skills in this repo, and Claude Code's Linear and Playwright plugins: the builder and the ticket reviewer read their tickets from Linear, and the browser checks drive Playwright.
