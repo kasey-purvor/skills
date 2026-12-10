@@ -1,19 +1,12 @@
 # Testing
 
-> **Calibrate to the context.** The per-concern table below is a menu, not a mandate:
-> each row applies only if your app actually has that concern (no tenants, no
-> tenant-isolation tests; no auth, no auth tests). An app that has auth or tenants owes
-> those negative tests at any size. Beyond that floor, depth scales with stakes and
-> lifespan — a long-lived service earns the full treatment; a small internal tool is
-> often well-served by a handful of integration tests over its core paths. The test
-> *craft* (harness parity, real database, HTTP-level mocking) is worth doing right at
-> any size once you write the test at all. Reference material, not a checklist.
+> Choose the tests that protect what this project promises. Authentication and tenant isolation need negative cases wherever those protections apply. A small internal tool may earn a handful of integration tests over its core paths. A long-lived service with costly failure modes can justify much more. Match the test environment to the property it needs to exercise.
 
 ## The Problem
 
 A payment endpoint takes an idempotency key so that a retry cannot charge twice. Its test sends the same request twice, asserts one charge, and passes. In production a client retries while its first request is still running, and the customer is charged twice. The test sent its requests one after the other, so the second always found the first one's stored result: it passed against the broken code too, and nobody had run it there to find out.
 
-That is the usual shape of an expensive test failure: not a missing test, but a green one that could not go red. A test proves something only when it runs under the production condition it claims to check and someone has watched it fail. This topic covers that craft and routes each production concern to the topic that owns what to assert.
+Ask what would happen to the test if the named fault were present. In the payment example, the test needs two callers to overlap after the first read. This topic covers how to choose that evidence, how to judge it, and which tests are worth keeping. For the steps to follow while implementing a change, use the [test-first skill](../../superpower-test-driven-development/SKILL.md).
 
 ---
 
@@ -48,20 +41,16 @@ test('POST /api/users creates a user and returns 201', async () => {
 
 The Python version has the same shape: drive the endpoint through the app's test client, then read the row back through the repository.
 
-**What integration tests prove:** Components actually work together — the handler validates, writes to the DB, returns the right response.
+**What this integration test proves:** A valid request returns 201 and the returned ID identifies a stored user with the submitted name. To check validation, send an invalid request and observe the rejection.
 **What they don't prove:** That the system handles load, that the UI renders correctly, that the deploy works.
 
 **When the deploy unit isn't a server.** The `request(app)` pattern above assumes a long-running HTTP server. If your deploy unit is a function the platform invokes (a serverless handler), the equivalent integration test invokes the *real exported handler* with a synthetic provider event (e.g. an API-Gateway request object built by a typed factory), running the whole middleware chain — routing, auth, validation, handler — against a real database, substituting only at the composition root. Test the unit you actually deploy: if that's `handler(event)`, drive `handler(event)`, not a server you only construct in tests.
 
 ### Schema-Conformance Tests — "Does my code match what external data actually looks like?"
 
-A schema-conformance test runs your schemas against real or snapshot data to prove they match reality: select real rows, or take a real or recorded API response, and parse each one through the Zod or Pydantic schema. That parse-only form is the weaker one; prefer the round-trip form below, which also catches values that parse but change on the way through the store.
+**Does the consumer accept what the producer sends?** Parse independently obtained examples, such as representative stored rows or recorded provider responses, through the consumer's schema. A passing check establishes compatibility with those examples. Refresh samples or check an authorised sandbox when the provider changes. A new status returned by a provider can surprise both your schema and a fake written from that schema. When different teams own the two services, a consumer-driven contract test such as Pact can also check the agreement between them.
 
-**What schema-conformance tests prove:** Your schemas match the real world — not just what you think the data looks like.
-
-This is not consumer-driven contract testing (Pact), which checks that two separately deployed services agree on their interface; reach for that when another team owns the other side. Run the same conformance test against recorded or sandbox responses from each external provider too: the hand-written HTTP mocks in **Mocking External HTTP Services** below can drift from what the real provider sends, and nothing else will tell you.
-
-**Round-trip conformance tests.** A parse-only conformance test (does the schema accept the data?) misses *lossy* serialization — a value that survives parsing but changes on the way through the store (JSON/`jsonb` coercion, date/timezone normalisation, composite keys). To catch it, write a value in through the application's own query/serialization path, read it back through the read path, and assert it both parses against the schema *and* deep-equals the original input. This matters most for schemas **shared** between services (e.g. backend and frontend) — see [API Design](./api-design.md) for defining that shared contract. Round-trip invariants are the natural fit for property-based testing (fast-check, Hypothesis): generate many valid inputs and assert every one survives the trip unchanged.
+**What survives a round trip through storage?** Write a value through the application's own write path, read it back and compare it with what the storage contract promises. A timezone conversion, a composite key or a JSON value can change on the way. Assert equality where the value must be preserved, or the expected normalised value where conversion is intentional. Property-based tools such as fast-check or Hypothesis can exercise many generated inputs. A round trip on a recorded provider sample can check both questions if the test also parses that original sample through the consumer's schema. [API Design](./api-design.md) covers shared contracts.
 
 ### End-to-End Tests — "Does the whole system work from the user's perspective?"
 
@@ -80,10 +69,9 @@ test('user can sign up and see their dashboard', async ({ page }) => {
 });
 ```
 
-**What E2E tests prove:** The system works as a user experiences it.
-**What they cost:** Slow, brittle (UI changes break them), the most exposed to flakiness from timing and network, expensive to maintain. Use sparingly for critical paths only.
+**What E2E tests prove:** The parts in the journey work together under the conditions the harness actually reproduces. If the browser loads a production bundle but talks to a server in test mode, the run establishes only the server behaviour shared by those modes.
 
-**Component tests** sit between unit and E2E for a rendered interface. [Front-end Development](./frontend-development.md#testing-front-end-behaviour) owns them, along with browser journeys and visual evidence.
+**What they cost:** Browser journeys pay for real navigation and setup. Rebuilding the same artifact across several configurations adds to that cost. Wording for eleven licence states can usually be checked in a component. Keep the browser case for a fault it can see, such as keyboard focus moving to the wrong place after navigation. Class membership or static HTML can stay correct while a control is clipped or fails to respond. [Front-end Development](./frontend-development.md#testing-front-end-behaviour) covers component tests, browser journeys and visual evidence.
 
 ### Smoke Tests — "Does the deployed system serve real requests?"
 
@@ -91,26 +79,72 @@ A smoke test probes the *live deployed URL* from outside, not an in-process app,
 
 ### Concurrency and Race-Condition Tests — "Does the guard hold when two callers race?"
 
-A race condition — two requests reading the same row before either writes (a time-of-check-to-time-of-use, or TOCTOU, gap) — is invisible to ordinary tests, because the dangerous interleaving only fires under precise timing. Make it deterministic instead of hoping to catch it: inject a synchronization barrier at the check step that parks every caller until all of them have read, then releases them together, so the worst-case ordering happens on *every* run.
+Two requests can both read the same value before either writes. A test that records two calls with the right arguments can pass when they run one after the other. Arrange the overlap that causes the fault and check what gets stored.
+
+For example, suppose creating a draft twice under the same key should leave one draft and return a duplicate error to the losing caller. When a unique constraint enforces the rule at the write, both callers can reach the read. A barrier parks each caller there until both have arrived.
 
 ```typescript
-// Vitest 3+ — makeBarrier and onRead are your own test helpers
-test('two concurrent creates cannot both pass the uniqueness check', async () => {
-  const barrier = makeBarrier(2, { releaseAfterMs: 2_000 });  // releases when both arrive, or on timeout
-  onRead(repo, () => barrier.arriveAndWait());    // park each caller after it reads
+// Vitest; the test helpers use two real database connections.
+// arriveAndWait rejects on timeout if the two reads never overlap.
+test('concurrent creates leave one draft under the shared key', async () => {
+  const barrier = makeBarrier(2, { failAfterMs: 2_000 });
+  onRead(repo, () => barrier.arriveAndWait());
 
   const results = await Promise.allSettled([createDraft(input), createDraft(input)]);
 
-  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);  // exactly one wins
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+  expect(results.filter(r => r.status === 'rejected').map(r => r.reason.code))
+    .toEqual(['DUPLICATE_DRAFT']);
+  expect(await repo.countByKey(input.key)).toBe(1);
 });
 ```
 
-How the guarded implementation turns the test green depends on the guard. A lock-before-read guard (an advisory lock on the key, or `SELECT … FOR UPDATE` on a row that already exists, such as the parent; on the row being created it locks nothing, because there is no row yet) makes the barrier unsatisfiable for more than one caller, because only one ever reaches the read — so the barrier's timeout must *release* the parked caller, not throw. A throwing barrier makes every green run wait out the timeout and pass on the timeout error, not on the guard. A releasing barrier still waits out its timeout on every green run, so keep the timeout short. A unique-constraint guard behaves differently: both callers pass the barrier and the database rejects the second write. For a create, that constraint is the guard; see [Data Integrity](./data-integrity.md#enforce-at-both-layers). Either way the callers need at least two real database connections; a single connection serialises them, and the broken implementation passes too. This is the opposite of waiting out a flaky test: you're *forcing* the bad interleaving, not polling for an expected state.
+Put the barrier where the implementation can reach it. If the guard locks before reading, only the first caller can reach that read. Hold the first caller there, observe the second waiting for the same lock, then release the first. A deadline makes a missing signal fail visibly. For a create, an advisory lock on the key or a row lock on an existing parent can serialise callers. A row that does not yet exist offers nothing for `SELECT … FOR UPDATE` to lock. [Data Integrity](./data-integrity.md#enforce-at-both-layers) covers the database constraints.
+
+### Guards — "Does this rule hold for everything, including what is not written yet?"
+
+A guard is one check that a rule holds for every member of a set: every table, every route, every migration, every module's imports. It finds the members itself, from the database's catalogue, the router or the file tree, so a table added next month is covered without anyone writing a test for it. Architecture tests, fitness functions and schema linters are the same idea under other names.
+
+Reach for one when the rule is the same for every member and a member that misses it would be easy to add and hard to notice: every table that holds tenant data has forced row-level security, every route sits behind the authentication check, no module imports across a boundary. A test for each member covers only the members someone remembered.
+
+```typescript
+// Vitest 3+, against the real database. The guard asks the catalogue, so a new table is checked with no new test.
+const EXEMPT: Record<string, string> = {
+  schema_migrations: 'holds only hashes and timestamps, never tenant data',
+};
+
+test('every tenant table forces row-level security and has a policy', async () => {
+  const { rows: tables } = await owner.query(`
+    SELECT c.relname AS name,
+           c.relrowsecurity AND c.relforcerowsecurity
+             AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS protected
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p') AND n.nspname = 'public'`);
+
+  const tenantTables = tables.filter(t => !Object.hasOwn(EXEMPT, t.name));
+  expect(tenantTables.length).toBeGreaterThan(0);
+  expect(tenantTables.filter(t => !t.protected).map(t => t.name)).toEqual([]);
+  // an exemption for a table that no longer exists is stale, and fails too
+  expect(Object.keys(EXEMPT).filter(name => !tables.some(t => t.name === name))).toEqual([]);
+});
+```
+
+Four things make a guard worth trusting:
+
+- **It selects its subjects independently of the rule.** Select every table and exempt the few that hold no tenant data. Do not select "the tables that have a tenant column": the table that forgot the column is the one you are looking for.
+- **It fails when it finds nothing, or far fewer than it should.** Check for an expected subject or a plausible minimum where partial discovery could otherwise go unnoticed. For a rule such as “tests cannot connect to outside hosts”, identify which runners load the guard. A backend setup hook alone leaves browser tests and child processes outside its scope.
+- **It has been seen to fail.** Add a broken member on purpose (a table with no policy, inside a transaction you roll back), watch the guard name it, and check that a sound member passes. A guard with real logic of its own earns a few kept tests of that logic; see **Prove the test can fail** below.
+- **Its exceptions are named, each with a reason, and cannot go stale.** Use exact names, not patterns. An exemption whose subject has gone fails the guard, and adding one is a reviewed change. An exemption says the rule does not apply here. A known violation waiting for its fix is a different thing: keep those in a separate list that may only shrink, and never let a security gap sit on either list unremarked.
+
+**What a guard proves:** the rule's *structure* is in place for every member — the policy exists, the route is registered behind the check.
+**What it doesn't prove:** that the structure does its job. A policy can exist and still let rows through, so keep the behaviour tests that prove the rule on real data; [Multi-Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) shows the pair for tenant data.
+
+**Guard, static check, or a test for each member?** Where the rule is visible in the source (import boundaries, a migration file's contents), an existing static check such as a linter or dependency-cruiser is the cheapest guard and runs earliest. Where the rule is about what is actually installed (the database's catalogue, the routes the running app registers), only a test against the real system can see it. And a rule over three members that will stay three does not need the machinery: a test for each is fine until the set starts to grow.
 
 ### The Testing Pyramid
 
 ```
-         /  E2E  \          Few — slow, expensive, critical user journeys only
+         /  E2E  \          Few — journeys that need the real system
         /----------\
        / Integration \      Moderate — component interactions, API contracts
       /----------------\
@@ -124,23 +158,58 @@ The pyramid doesn't mean E2E tests are less important — it means they're more 
 
 ---
 
+## What a Test Costs, and When It Earns Its Place
+
+Tests cost time each time someone runs, investigates or changes them. A test can help drive a design and still add little lasting protection.
+
+- **Run time.** Repeated builds, setup and waits can dominate the time people spend waiting for a pull request.
+- **Upkeep.** Someone must read it, understand it and change it each time the code beneath it moves.
+- **False alarms.** A test that fails at random, or on a harmless tidy-up, teaches the team to ignore red.
+- **Drag on the design.** Code bent out of shape only so that it can be tested, and tests pinned to internals that block the next refactor.
+
+What a kept test buys is a realistic mistake caught before it ships, and the confidence to change the code beneath it. Ask these of a test before you keep it, and of each test a change adds when you review it. They are prompts for judgement, not a scoring sheet:
+
+1. **Who would notice if this broke?** If the failure would be loud, immediate and harmless (a developer's launcher that will not start), the test buys little. If it would be silent or costly (the wrong amount charged, another tenant's rows returned), it buys a great deal.
+2. **Could a realistic change break it?** A test that can only fail if the language or a library breaks is testing someone else's code.
+3. **Is this the cheapest place that can show the failure?** A decision needs a function call with made-up input, not a whole program. But the place must be able to *show* the failure: a row-level security policy cannot fail in a unit test, and a layout cannot fail without a browser.
+4. **Is it already proved?** Two tests that fail for the same reason are one test paid for twice. Merge tests of the same *guarantee*, not of the same line of code: a boundary value and an ordinary value can pass through one line and still be two requirements.
+5. **When it fails, will it say what broke?** A failure that points at one cause is worth more than a wide test that goes red for twenty reasons.
+6. **Does it fail only when something is wrong?** See the row on flaky tests in **Anti-Patterns** below.
+7. **Does it leave the code free to change?** “The cache was invalidated” can pass while the list on screen stays stale. Check the refreshed list if that is the promise. A call *can* be the promise, such as making no external write after refusing a request. Show the refusal and observe the write boundary.
+
+**Where a costly suite usually hides its cost.** These recur in real suites. They are starting points, not a complete list:
+
+- **A plain decision proved by running a whole program,** a server or a browser. Put the deciding where it can be called, and keep a few runs of the real thing for what depends on real tools. [Module Design](./module-design.md#judging-a-proposed-module) sets the limit: extract a piece a reader would recognise as one responsibility, and do not cut one behaviour into fragments to make each one testable.
+- **Real waiting.** To show polling stops, observe the first poll, stop it, advance a controlled clock past the next interval and check that the count stays fixed. When actual scheduling matters, wait for its signal with a deadline. Sleeping longer on every green run adds cost while leaving the ordering to chance.
+- **Costly set-up repeated** for each test or each file: containers, migrations, servers, production builds, sign-ins. See **Sharing one container, safely** below, and [Deployment](./deployment.md#cicd-pipeline-basics) on building the artifact once.
+- **One guarantee proved at several levels,** such as twenty variants of a message driven through a browser when a component test covers the wording and one journey covers the route.
+- **Checking spelling for a runtime promise.** A Terraform comment can contain the expected setting while the evaluated configuration omits it. Inspect the evaluated value or exercise its consumer. A source check fits a rule about the source itself, such as a forbidden import.
+- **A large harness for a small task.** Scope a cloud emulator to the cases that call it. A test that only parses a stored response can run with that response as input. A whole-process test earns its cost when it checks that the real deployment script leaves the running app alone after a failed migration.
+- **Dead tests.** A skip, disabled suite or retired production path can leave a test with no effect.
+
+**Pruning.** Look at the tests of a replaced path, including files outside the patch. Retarget tests of behaviour callers still rely on. Retire a test when its promise has gone or another test demonstrably catches the same fault. A route may skip an authorisation check even when the permission helper works perfectly. A replacement for a required route protection must still catch that bypass. Changing a failing expectation needs a reason from the requirement. A green run alone supplies none.
+
+**Measure the work that matters.** For a slow pipeline, measure its longest chain of jobs and the time spent building, starting services and running cases. For a query-cost promise, exercise representative data as the application role and inspect the work the database does, such as whether its plan uses the index the query relies on. A wall-clock threshold measures a different property. File sizes, test counts, coverage percentages and code ratios can prompt an investigation. They cannot decide which protection to cut.
+
+---
+
 ## What to Test for Each Production Concern
 
-Each row names the negative a passing suite must prove, the harness that can prove it, and the topic that owns what to assert. In the harness column, *pure* needs no database, *real DB as runtime role* drives the real app against a real database with the code under test connected as the application's own role (see **Harness Parity** below), and *live URL* probes a deployed environment from outside.
+Use the rows that apply to the change. The linked topics explain what to assert. Their database examples assume the behaviour depends on stored data or a rule enforced by the engine. A real route can validate input, serialise a supplied result or map an exception in process. When the database enforces the property, exercise the real engine with the application's privileges. A live URL probes the deployed environment from outside.
 
 | Concern | The negative to prove | Harness | What to assert |
 |---------|-----------------------|---------|----------------|
-| Data validation and transformations | An invalid payload gets a 400, never a silent insert | real DB as runtime role | [Testing Data Correctness](./data-integrity.md#testing-data-correctness) |
+| Data validation and transformations | An invalid payload gets a 400 and creates no row | real request validation for the 400, observe the write boundary or read back from the database for the write guarantee | [Testing Data Correctness](./data-integrity.md#testing-data-correctness) |
 | Migrations | A new constraint rejects bad rows on INSERT and UPDATE | real DB; replay as owner, assert as runtime role | [Testing Migrations](./schema-evolution.md#testing-migrations) |
 | Configuration | A missing variable fails startup by name; `"false"` stays false | pure | [Testing Configuration](./configuration.md#testing-configuration) |
-| Error handling | An unexpected error returns a generic 500 that leaks nothing | real DB as runtime role | [Testing Error Handling](./error-handling.md#testing-error-handling) |
+| Error handling | An unexpected error returns a generic 500 that leaks nothing | real error handler with a controlled exception carrying a sensitive marker, then check the public response | [Testing Error Handling](./error-handling.md#testing-error-handling) |
 | Health checks | Readiness returns 503 when the database is down; liveness stays 200 | a real DB you can stop | [Testing Resilience](./resilience.md#testing-resilience) |
-| Idempotency | Two *concurrent* same-key requests produce one effect | real DB as runtime role, two connections | [Testing Resilience](./resilience.md#testing-resilience) |
+| Idempotency | Two *concurrent* same-key requests produce one effect | overlapping callers at the real guard, with separate connections when the database enforces it | [Testing Resilience](./resilience.md#testing-resilience) |
 | Timeouts, retries and shutdown | A silent stub times out; an unkeyed POST is not retried; SIGTERM lets an in-flight request finish | pure or local stub server; a spawned app process for SIGTERM | [Testing Resilience](./resilience.md#testing-resilience) |
-| Authentication and authorization | No session gets 401; another user's resource is refused server-side | real DB as runtime role | [Testing Security](./security.md#testing-security) |
+| Authentication and authorization | A request without a session gets 401, and another user's resource is refused server-side | real route and access check, with the database as the application role for database-enforced policy | [Testing Security](./security.md#testing-security) |
 | Injection | A hostile payload returns no extra rows and round-trips literally | real DB as runtime role | [Testing Security](./security.md#testing-security) |
 | Tenant isolation | Unfiltered or context-less queries and cross-tenant writes reach no other tenant's rows | real DB as runtime role | [Testing Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) |
-| API shape and status | No shape drift; creates return 201; empty collections return 200, not 404 | real DB as runtime role | [Testing the API Contract](./api-design.md#testing-the-api-contract) |
+| API shape and status | Creates return 201 with the promised resource shape. Empty collections return 200 with the agreed collection shape, such as `{"data":[]}`. | real route and serialisation, with the database when checking persistence | [Testing the API Contract](./api-design.md#testing-the-api-contract) |
 | Log scrubbing | A sensitive field never reaches the log output | in-process app, captured log sink | [Scrubbing Sensitive Data](./logging.md#scrubbing-sensitive-data) |
 | Deploy smoke | A representative path returns its real payload, not merely any 2xx | live URL | [Smoke Tests](#smoke-tests--does-the-deployed-system-serve-real-requests) above |
 
@@ -150,9 +219,30 @@ Each row names the negative a passing suite must prove, the harness that can pro
 
 ### Harness Parity and Proving a Test Can Fail
 
-**Harness parity.** A test proves a production property only when it runs under the production constraint that property depends on. Connect the code under test as the runtime role, never as the owner or a superuser: Postgres skips row-level security for superusers and `BYPASSRLS` roles, and for a table's owner unless the table is set to `FORCE ROW LEVEL SECURITY`, so a test connected that way never evaluates the policy it claims to test. The same rule covers the engine and major version you deploy (no SQLite standing in for Postgres, see **Options** below), at least two real connections for anything concurrent (the race barrier above), the production pool size when testing deadlock or pool exhaustion, the environment mode the app boots in, and the artifact you actually deploy (the deployed-unit rule above). The database setup below is the *how* that [Multi-Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) leaves to this topic.
+**Harness parity.** Reproduce the condition the claimed behaviour depends on. Use the production database engine and major version for its policy and locking behaviour. Test row policies through the application’s unprivileged connection, with privileged seeding on a separate connection. PostgreSQL superusers and `BYPASSRLS` roles bypass those policies, as does the table owner unless row-level security is forced. Two overlapping transactions need separate connections. A pool-starvation case may specifically need a pool of one. For a build or startup claim, use the artifact and mode the setting actually affects. [Multi-Tenant Isolation](./multi-tenant-isolation.md#testing-tenant-isolation) gives the read and write cases.
 
-**Prove the test can fail.** A test you have never seen fail proves nothing. Write it before the fix and watch it go red against the missing behaviour. For a test that pins behaviour already correct, break the code on purpose (drop the guard, disable the policy, remove the filter), watch the test go red, then restore the code exactly. Run a new test of nondeterministic behaviour (a race, randomness, an encoding) several times in a row before trusting it. Mutation testing (Stryker for TypeScript, mutmut for Python) automates the break-it step across a suite, if you want it.
+#### Prove the test can fail
+
+Use the observed failure from a test-first change or a reproducer that already exposes the defect. For a refactor with established coverage, run those cases before and after. Use a focused **break-it check** when a new or revised test passes immediately and its ability to catch the fault is unclear, or when a reviewer finds a specific gap in the evidence.
+
+1. Name the test and the fault. Preserve the exact working version, including any uncommitted edits. Use a disposable copy for deliberate faults during review.
+2. For a bug fix, run the same test against the actual pre-fix code when practical. Otherwise introduce one plausible fault. For a deadline that includes noon, changing `>=` to `>` exercises the boundary. A stub that always returns false can fail the test even if the fixture only checks 12:01 and misses the reported bug.
+3. Run the case and inspect the failure. Did it expose the named fault? A broken import tells you nothing about the deadline. Whatever the result, restore the exact working version, compare it with what you saved and rerun the same test.
+4. Record the fault and both outcomes. If both passed, check the fixture, assertion and any other layer that still enforces the rule. If the run used a substitute fault, say whether the reported bug itself was ever observed.
+
+For timing, concurrency or randomness, control the trigger where possible. If it still varies, repeat the test in both the faulty and restored states and record how often each outcome occurred. Overlapping results may leave the check inconclusive. Mutation testing tools can automate deliberate changes across a suite when that broader exercise earns its cost.
+
+#### Check that the test reaches the defect
+
+| How a broken implementation passes | Evidence that distinguishes it |
+| --- | --- |
+| A top-ten test seeds only two qualifying owners. | Supply eleven qualifying owners and check the expected ten. Removing the cap then changes the result. |
+| “Every result is in the UK” holds for an empty list. An error page can also omit the private text a test is looking for. | Seed a qualifying and a disallowed row and check the identities returned. For a page that should serve public content, establish that it served the expected response before checking that private content is absent. |
+| A schema test gets the expected rejection from a second missing field. | Start with a known-valid payload, change one field and check its error code or field path. Apply the same principle to a malformed token that also claims to test expiry. |
+| A double is set to fail a delete that the application never attempts. | Establish that the real path reached the substitute and that the caller observed the specified failure outcome. |
+| A test for parallel work only records calls and arguments. | Arrange the overlap and observe the promised result. If serial execution would satisfy the assertions, the test cannot establish parallel execution. |
+
+**Where the expected value comes from.** Use the requirement, a worked example or a known incident. Generating both the actual and the expected result with the production calculation lets the same mistake appear on both sides. When two independent representations should agree, compare the complete sets or round-trip values through the real write and read paths. A roles table can be compared with the canonical role definitions. If both sides are meant to show the same total, check their agreement and use a known input when the amount itself also matters.
 
 ### Test Framework
 
@@ -166,6 +256,8 @@ Alternatives: Jest (TypeScript, older, slower than Vitest), unittest (Python, bu
 ### Test Environment Setup
 
 Two setup concerns bite early. First, **match the environment to the test**: DOM-dependent tests need a browser-like environment (jsdom/happy-dom) while pure logic tests run faster on a plain node environment — most runners let you select per file, so don't pay the DOM cost for logic tests. Second, **modules that read environment variables at import time crash test *collection***, not just execution, on a clean checkout where those vars are unset — the import runs before any test does. Fix it centrally by injecting inert dummy values in the test config rather than scattering env setup across files.
+
+**Who owns cleanup?** If a fixture creates a temporary workspace, let that fixture remove it. If the application owns a resource and real callers need to release it, exercise its production lifecycle method. A session object that only refers to a workspace has no reason to acquire a public deletion method for an `afterEach` hook.
 
 ### Test Database — Use a Real One
 
@@ -251,13 +343,34 @@ In pytest-asyncio's default strict mode, async fixtures need `@pytest_asyncio.fi
 | Wrap each test in a transaction and roll it back | Fastest; other connections never see the test's rows | The code commits on a connection the test does not hold (SQLAlchemy 2's `join_transaction_mode="create_savepoint"` turns commits into savepoints, which leads to the last case); a test needs two connections (the race barrier); or the code relies on transaction-scoped settings (`SET LOCAL`, `set_config(…, true)`), which outlive its own transaction once that becomes a savepoint inside the test's |
 | Clone a migrated template database per worker (`CREATE DATABASE … TEMPLATE …`) | Parallel-safe, and a clone is faster than re-migrating | Any session is connected to the template while it is cloned; tests within one worker still need one of the resets above |
 
-**Sharing one container, safely.** Starting a fresh database container per test file is wasteful; start one in global setup and share it. But a shared database and parallel test files don't mix — concurrent files stomp on each other's truncate/seed. **Isolation strategy and parallelism are coupled:** either truncate-per-test with test files run serially, or give each parallel worker its own database (name it from `VITEST_POOL_ID` in Vitest, or pytest-xdist's `worker_id` fixture). Allow generous timeouts on first run, since the image cold-pulls once and per-test timeouts don't cover global setup.
+**Sharing one container, safely.** If many files repeatedly start and migrate a database, share that setup at run or worker scope where the isolation strategy allows it. With one database and a truncate between tests, run the files that use it serially. With parallel workers, give each its own database or equivalent isolated state. Unit tests that never touch it can still run in parallel. Allow for a cold image pull in the setup timeout. The same distinction applies to browsers. Journeys may reuse a server, but each should create or reset the data it relies on. A layout check that skips when an earlier journey leaves extra teams behind has stopped checking layout.
+
+### Choosing a test double
+
+Keep the behaviour named by the test running. Use a stand-in where you need a controlled response, an observable external effect or relief from expensive setup. If the test scripts every internal call, try running those collaborators together. Prefer the application's real value and error types. A lookalike `ApiError` can take a different `instanceof` branch. [Module Design](./module-design.md#structuring-around-dependencies) covers the choice of boundary.
+
+**Preserve the side effect the case depends on.** This registry identifies a server by name. The first call has to record the name and a later request with the same name has to see that record. The real registry uses a fresh in-memory store. The stand-in handles only starting the external process.
+
+```typescript
+test('rejects a second registration with the same server name', async () => {
+  const registry = createServerRegistry({ store: new Map(), startServer: async () => {} });
+
+  await registry.add({ name: 'reports' });
+  await expect(registry.add({ name: 'reports' })).rejects.toMatchObject({ code: 'DUPLICATE_SERVER' });
+});
+```
+
+If recording the registration is stubbed out, a second successful call fails this test. A different error also fails it. For a guarantee enforced by a database uniqueness constraint, exercise the real database.
+
+**Match the contract at the boundary you chose.** A caller that receives a narrow result from an adapter can use a fake implementing that interface. A fixture representing a successful provider response should satisfy the wire contract, including required fields and any optional values the case depends on. Vary an optional field or send a malformed response deliberately to exercise the corresponding handling. Use independently obtained samples when checking [schema conformance](#schema-conformance-tests--does-my-code-match-what-external-data-actually-looks-like).
+
+**Assert what the caller can observe.** A recording mailer can establish that a request to send one invitation reached it. Delivery needs an observation at the receiving end. A placeholder sidebar appearing in a render establishes little about navigation. Render the component whose behaviour matters and try the action.
 
 ### Mocking External HTTP Services
 
-The "use a real database" principle does NOT apply to external HTTP APIs. Don't call the real Stripe API in tests: test-mode keys charge nothing, but real calls are slow, nondeterministic and rate-limited, and you can't make the provider time out or return a 500 on demand. You can't hit the real SendGrid API (it would send real emails). External services need to be mocked at the HTTP layer.
+When exercising an external adapter, send its real client requests to a controlled HTTP endpoint. A local stand-in lets the test return a timeout or an error on demand and keeps accidental external effects out of the suite. Keep the production adapter and SDK in the path when request construction, retries or response parsing are what could go wrong.
 
-**The key principle:** Mock the HTTP boundary, not the function boundary. This way your business logic, error handling, retry logic, and serialization all get exercised — only the actual network call is faked.
+The two examples use an illustrative billing service at `billing.example.test`. Its charge endpoint returns `id` and `status` on success. A decline returns 402 with an `error.message` string. Each adapter is configured for that host.
 
 **TypeScript — MSW (Mock Service Worker):**
 
@@ -269,14 +382,8 @@ import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 
 const server = setupServer(
-  // Mock the Stripe API
-  http.post('https://api.stripe.com/v1/charges', () => {
+  http.post('https://billing.example.test/v1/charges', () => {
     return HttpResponse.json({ id: 'ch_test_123', status: 'succeeded' });
-  }),
-
-  // Mock a failure scenario
-  http.post('https://api.stripe.com/v1/refunds', () => {
-    return HttpResponse.json({ error: { message: 'Insufficient funds' } }, { status: 402 });
   }),
 );
 
@@ -284,15 +391,15 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));  // default 'warn
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-test('processes payment through Stripe', async () => {
+test('returns the charge status from the billing service', async () => {
   const result = await paymentService.charge(1000);
   expect(result.status).toBe('succeeded');
 });
 
-test('handles Stripe failure gracefully', async () => {
+test('maps a declined charge to ExternalServiceError', async () => {
   // Override for this specific test
   server.use(
-    http.post('https://api.stripe.com/v1/charges', () => {
+    http.post('https://billing.example.test/v1/charges', () => {
       return HttpResponse.json({ error: { message: 'Card declined' } }, { status: 402 });
     }),
   );
@@ -309,8 +416,8 @@ import respx
 from httpx import Response
 
 @respx.mock
-async def test_processes_payment():
-    respx.post("https://api.stripe.com/v1/charges").mock(
+async def test_returns_charge_status():
+    respx.post("https://billing.example.test/v1/charges").mock(
         return_value=Response(200, json={"id": "ch_test_123", "status": "succeeded"})
     )
 
@@ -318,8 +425,8 @@ async def test_processes_payment():
     assert result.status == "succeeded"
 
 @respx.mock
-async def test_handles_stripe_failure():
-    respx.post("https://api.stripe.com/v1/charges").mock(
+async def test_maps_declined_charge_to_external_service_error():
+    respx.post("https://billing.example.test/v1/charges").mock(
         return_value=Response(402, json={"error": {"message": "Card declined"}})
     )
 
@@ -327,19 +434,17 @@ async def test_handles_stripe_failure():
         await payment_service.charge(1000)
 ```
 
-**Why mock at HTTP, not at the function level:**
+**Testing the adapter’s request path**
 
 ```typescript
 // BAD: mocking the function — skips serialization, error handling, retry logic
-vi.spyOn(stripe, 'createCharge').mockResolvedValue({ id: 'ch_123' });
+vi.spyOn(billingClient, 'createCharge').mockResolvedValue({ id: 'ch_123' });
 
 // GOOD: mocking the HTTP call — exercises everything except the network
-server.use(http.post('https://api.stripe.com/v1/charges', () => {
+server.use(http.post('https://billing.example.test/v1/charges', () => {
   return HttpResponse.json({ id: 'ch_123', status: 'succeeded' });
 }));
 ```
-
-Function-level mocks test your mock. HTTP-level mocks test your code. This does not rule out in-memory fakes of your own ports: test the production adapter once against HTTP-level mocks, and let the modules that depend on the port take a fake, as [Module Design](./module-design.md#structuring-around-dependencies) describes. What it rules out is stubbing the SDK or client call inside the adapter.
 
 **A third option for cloud-service SDKs: a local emulator.** For provider SDKs (AWS, GCP) there's an option beyond mocking the HTTP boundary — run a local emulator of the service (e.g. LocalStack) in a container and point the real SDK client at it. This exercises *more* than an HTTP mock: the client's request signing, serialization, pagination, waiters, and error-shape parsing all run. It's viable because an emulator is local, fast and free of side effects. Since March 2026 LocalStack's image needs an auth token, including in CI, and its free plan is aimed at non-commercial use; budget for that, or use a token-free emulator such as moto in server mode or the provider's own local build (DynamoDB Local). Use the SDK's built-in waiters rather than `sleep`s for eventually-consistent operations. Keep HTTP-boundary mocking (above) for arbitrary third-party APIs that have no emulator.
 
@@ -349,19 +454,23 @@ There are three common layouts; the choice depends on language conventions and t
 
 | Layout | Where tests live | Fits best, and the cost |
 |--------|------------------|-------------------------|
-| Dedicated folder | A `tests/` tree mirroring `src/`, with fixtures and factories beside the tests | Python, where pytest's convention expects it, and heavy test infrastructure; a rename touches two trees |
-| Colocated | `users.test.ts` next to `users.ts`; integration and E2E tests in their own folder | TypeScript (Vitest, Jest and Next.js support it natively); an untested file shows at a glance; the build must exclude `*.test.ts`, which most do by default |
+| Dedicated folder | A `tests/` tree mirroring the modules it covers, with fixtures and factories beside the tests | Common in Python projects. A rename may touch both trees. |
+| Colocated | A file such as `users.repository.test.ts` sits beside `users.repository.ts`, including when the test uses a database | Makes a feature's tests easy to find in TypeScript. Keep test files out of the shipped build. |
 | Hybrid | Unit tests colocated; `tests/integration/`, `tests/e2e/` and `tests/fixtures/` for the rest | Suites whose unit tests map 1:1 to source files while integration, E2E and smoke tests don't |
 
-Python strongly favours a `tests/` directory, and going against it creates friction with pytest defaults. TypeScript supports both, and colocated is increasingly common in React and Next.js projects. Whichever you pick, use one layout across the project.
+Pytest can discover a file such as `test_pricing.py` alongside the Python module or under `tests/`. Follow the repo's convention and check that its configured test command collects the files in the chosen locations.
+
+**Tests that are about no single file.** Give a guard, migration-replay check or isolation suite a home at the application's level, grouped by what each protects. When one file mixes service rules, HTTP responses and exports because they share a fixture, split along those responsibilities. Repeated error or parsing cases can live with a shared client if the endpoints actually use it. Keep endpoint-specific wiring and response promises covered. Line count alone tells you little about where to split.
+
+**Decide whether your import boundaries cover tests, and say so.** Boundary tools let you treat test code differently from product code, so this is a choice, and an unstated one gets made by accident. If shared or platform code may not depend on a feature, then a test of that code which borrows a feature's table depends on the feature too, and it breaks when the feature changes. A string of raw SQL hides that dependency from an import check. Such a test is better served by a small table it creates and drops itself. Tests at the application's level are the usual exception: they exist to exercise features together, so let them import features through their public entry points.
 
 ### Test Data Factories
 
-Don't hardcode test data everywhere. Create factory functions that generate valid objects with sensible defaults:
+Keep the decisive inputs visible. Two explicit values can be clearer than a factory. When many cases need the same valid object, a factory with narrow overrides keeps each case readable. An empty-tenant test is easiest to understand when it creates that tenant and no records of its own. Test data shared with a populated tenant should be there because the case needs to distinguish the two. Avoid calculating expectations as offsets from unrelated fixture data.
 
 **TypeScript:**
 ```typescript
-function createTestUser(overrides: Partial<User> = {}): User {
+function buildTestUser(overrides: Partial<User> = {}): User {
   return {
     id: crypto.randomUUID(),
     name: 'Test User',
@@ -373,16 +482,16 @@ function createTestUser(overrides: Partial<User> = {}): User {
 }
 
 // In tests — readable, only specifies what matters
-test('admin can delete users', async () => {
-  const admin = createTestUser({ role: 'admin' });
-  const target = createTestUser({ role: 'member' });
-  // ...
+test('the permission rule allows an admin to delete a member', () => {
+  const admin = buildTestUser({ role: 'admin' });
+  const target = buildTestUser({ role: 'member' });
+  expect(canDeleteUser(admin, target)).toBe(true);
 });
 ```
 
 **Python:**
 ```python
-def create_test_user(**overrides) -> User:
+def build_test_user(**overrides) -> User:
     defaults = {
         "id": str(uuid4()),
         "name": "Test User",
@@ -394,7 +503,9 @@ def create_test_user(**overrides) -> User:
 
 **Libraries do this for you:** fishery (TypeScript), factory_boy, or polyfactory, which builds Pydantic models from their type hints (Python). Use Faker for realistic values, seeded with a fixed value so a failing run reproduces.
 
-**Build versus persist.** Give each factory two entry points: *build* returns an in-memory object for unit tests, and *create* inserts it through the app's own repository for real-database integration tests and returns the stored row, with its generated id and defaults. fishery, factory_boy and polyfactory all make this split.
+**Build versus persist.** Where both are useful, distinguish a factory that builds an in-memory object from one that persists a row through the application and returns its generated values. A small case that only reads the object can use the builder.
+
+**A helper that creates nothing must fail.** A `create` helper returns the row it stored, or throws. An insert that touched no rows (a conflict clause, a row-level security policy, a missing parent) must not hand back nothing for the test to carry on with. The same goes for what a test depends on: a helper that "uses the first company it finds" passes on a developer's seeded database and tests nothing on an empty one. And a set-up step that fails must fail the test, not skip it, because a skipped test shows green in the report. Now and then, run a file alone and the suite in shuffled order: a test that passes only after its neighbours is leaning on what they left behind.
 
 **Schemas validate; they don't generate.** Passing an object through your Zod/Pydantic schema proves it is valid. It fills in only the defaults the schema declares; it doesn't generate anything else, and a missing required field still throws:
 
@@ -415,15 +526,22 @@ const testUser = UserSchema.parse({
 |-------|-----------|-----|
 | Test only the happy path | Test error cases, edge cases, boundary conditions | Happy path tests miss the bugs that break production |
 | Mock the database in integration tests | Use a real test database | Mock tests pass even when real queries fail (wrong JOINs, constraint violations) |
-| Trust a test you have never seen fail | Watch it fail against broken code, connected as the runtime role under production's pool and mode | A test that cannot go red passes against the bug too |
+| Treat a green run as proof of a particular regression | Check the case reaches the failure condition. Use the [break-it check](#prove-the-test-can-fail) if the evidence is unclear. | An unrelated failure or an undemanding fixture can conceal a gap. |
 | Write tests that test the framework/library | Test YOUR code — your logic, your transformations, your wiring | Testing that `z.string().parse("hello")` works is testing Zod, not your app |
-| Hardcode test data inline | Use test data factories with overrides | Inline data is duplicated, hard to maintain, and hides what matters in each test |
-| Write only unit tests | Follow the pyramid — unit, integration, E2E | Unit tests can't catch wiring bugs, integration issues, or user-visible failures |
-| Write E2E tests for everything | E2E only for critical user journeys | E2E tests are slow, brittle, expensive — use them surgically |
+| Bury the decisive input in shared setup | Show it in the case. Use factories for repeated, incidental detail. | An oversized fixture can hide the one value that should distinguish good behaviour from broken behaviour. |
+| Put every case at the same level | Pick the least costly test that can expose the fault. Keep a real integration or browser case when wiring, layout or interaction matters. | A pure test misses a broken connection. Repeating all rule variants in a browser pays repeatedly for that connection. |
 | Test implementation details (private methods, internal state) | Test behaviour (inputs → outputs, side effects) | Implementation changes break detail-tests even when behaviour is correct |
 | Skip testing error responses | Test that errors return the right status code, format, and don't leak internals | Untested error paths are the ones that expose stack traces in production |
-| Ignore flaky tests, or retry until green | Diagnose first: a flake is either a timing assumption in the test (wait on the condition, not a sleep; see the [`dev-condition-based-waiting`](../../dev-condition-based-waiting/SKILL.md) skill) or a real race in the code. Quarantine it with a named owner, treat CI retries as detection rather than a cure, and delete only a test that proves nothing | Flaky tests train the team to ignore failures, and a flake is sometimes the only sign of a real race |
+| Retry until green or raise a timeout to clear a failure | Look for shared state, a missing prerequisite, timing in the test or a real race. Wait for an observable condition with a deadline. If quarantine is necessary, give it an owner and a route back into the normal run. [Condition-based waiting](../../dev-condition-based-waiting/SKILL.md) | A later pass leaves the original failure unexplained. |
 | Test in production by accident | Use test databases, test API keys, test email addresses | Production side effects from tests (real emails, real charges) are incidents |
+
+**When a change turns a failing run green, check what changed.**
+
+- **Assertion or snapshot.** Replacing `toBe(80)` with `toBeDefined()` accepts a wrong total. Read a snapshot diff against the requirement before accepting it.
+- **Expected answer or double.** Deriving the expectation from the calculation being tested, or stubbing that calculation itself, allows the wrong implementation to pass.
+- **Fixture or type.** Changing shared data or silencing a type error with a cast can remove the case real callers hit. Rerun the cases that rely on that fixture.
+- **Control flow.** A swallowed assertion, early return, conditional skip or leftover `.only` can leave a successful command with no result for the affected case. Check what the runner actually executed, including teardown.
+- **Production path or test selection.** A branch that recognises a fixture ID or test mode can bypass the faulty production path. A changed include pattern can remove the file altogether. Confirm that the real path and the intended tests still run.
 
 ---
 
@@ -431,9 +549,9 @@ const testUser = UserSchema.parse({
 
 1. **Test framework?** Vitest for TypeScript, pytest for Python — recommended defaults.
 2. **Test database strategy?** The same engine, major version and harness locally and in CI (Testcontainers by default), with the code under test connected as the runtime role. Choose the reset strategy together with parallelism (see **Resetting between tests**).
-3. **What's your minimum testing bar?** For a production service: schema validation wiring, error response format and critical API contracts, trimmed to the concerns the app actually has and scaled down further for prototypes. Authentication, authorization and tenant-isolation negatives are the exception: wherever the app has those concerns, they stay at any size.
-4. **How many E2E tests?** One per critical user journey (signup, core workflow, payment if applicable). Not more than 10-20 for most apps.
-5. **When do tests run?** Unit, integration and the critical-journey E2E tests on every PR, so every gate runs before the merge; only a slow, broad E2E sweep moves to nightly. Smoke tests on every deploy. The integration tests that need Docker or a real database are exactly the ones most often gated behind a separate opt-in command — make sure CI actually runs them, or your highest-value guards (tenant isolation, migration parity, concurrency) silently rot into checks nobody runs.
+3. **What needs lasting protection?** For a production service, start with the contracts callers depend on, including validation, error responses, access control and tenant isolation wherever they apply. For a throwaway prototype, follow the human’s decision about whether its question needs any tests.
+4. **Which journeys need a browser?** Choose the journeys whose important failure modes need real interaction, rendering or wiring. Exercise wording and rule variants at component or function level when those tests can catch the fault. The number follows from those decisions.
+5. **Which tests actually run?** Trace the workflow command through its script, config, include patterns and skips. Check the run shows each required kind of test was collected and executed on the intended revision. A healthy total from the default command can hide an entire database or browser suite. Give each suite an explicit place to run. Put checks for risks that must block a merge in the required gate. For a broader scheduled check, make sure its entry point still works and someone sees failures. See [Deployment](./deployment.md#cicd-pipeline-basics) for pipeline stages, required gates and building the artifact once.
 6. **How do you stand in for each external service?** Decide per service: an HTTP-level mock (MSW, respx) by default, a local emulator where the provider's SDK has one, and a periodic conformance run against the provider's sandbox to catch drift in your mocks.
 
 ---

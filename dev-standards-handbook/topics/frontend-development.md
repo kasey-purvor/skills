@@ -263,6 +263,19 @@ distinct from a browser-only review of the deployed product. Screenshots prove a
 visible state; behaviour needs an action and an observed outcome. See
 [Playwright's testing guidance](https://playwright.dev/docs/best-practices).
 
+Assert outcomes, not spellings. A test that expects a class string
+(`toHaveClass('mt-4 flex')`) or matches the text of a configuration file pins how
+something is written, not what the user gets: it passes when the page is broken and
+fails on a harmless rename. Check layout in a browser at the sizes that matter, and
+check a setting by loading the configuration and reading the value. The exception is
+code whose contract *is* the class string, such as a helper that merges class names.
+
+Keep the browser for what only a browser can show: routing, layout, focus and the
+session. Wording, validation messages and the states of one component are proved once
+at component level. Driving every variant through a browser journey pays browser time
+for a proof that already exists; [Testing](./testing.md#what-a-test-costs-and-when-it-earns-its-place)
+covers how to judge what a test costs.
+
 Check performance when evidence warrants it: rendering cost, request waterfalls,
 large lists, and unnecessary client code affect different things. Measure before
 adding memoization or virtualization, and verify that the change preserves keyboard

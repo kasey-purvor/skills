@@ -149,7 +149,7 @@ If your task matches no row, pick topics by keyword from the **Topic index** bel
 | `topics/resilience.md` | Retries, circuit breakers, timeouts, fan-out and connection pools, idempotency, background jobs, graceful shutdown, health checks |
 | `topics/schema-evolution.md` | Migrations, expand-and-contract, backfills, lock timeouts, adding constraints to big tables, which release each migration rides in |
 | `topics/security.md` | Access-control core rules, injection, SSRF and path traversal, XSS, CSRF and session cookies, CORS, headers and CSP, supply-chain trust, secrets, rate limiting |
-| `topics/testing.md` | Test types and the pyramid, per-concern negatives linking each owner, harness parity, proving a test can fail, test DBs and reset strategies, mocking, factories |
+| `topics/testing.md` | Test types (including guards) and the pyramid, what a test costs and when it earns its place, per-concern negatives linking each owner, harness parity, proving a test can fail, test DBs and reset strategies, mocking, factories |
 
 ## Topic map — how the topics relate
 

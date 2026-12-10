@@ -371,6 +371,30 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
   **Instead:** treat mode-selecting env files as mutually exclusive with the test loop: park or remove them before running the suite, and document the exclusivity in the runbook that applies them — the failure is invisible from the test output alone. See [Configuration](./configuration.md#testing-configuration).
 
+### The test file that already starts the database
+
+2026-12-02 · [testing, database] · Unrelated tests accumulate in whichever file already starts the database → share the setup, keep feature tests with their feature, and group application-wide checks by the property they enforce · see: testing.md
+
+  A service rule, an HTTP response and an export can all use the same database. Grouping them around that setup leaves someone changing an export to unravel fixtures for all three.
+
+  **Instead:** follow the repo's layout for each behaviour. A query can be tested alongside its repository. A check that every application table has a row policy belongs with application-wide checks. Both can call the same database helper. [Test organisation](./testing.md#test-organization)
+
+### The assertion that only observed the double
+
+2026-12-02 · [testing] · A test passes because a mock appeared or recorded a call while the promised outcome can still fail → exercise the real behaviour and assert the outcome named by the test · see: testing.md
+
+  A list can stay stale after a deletion even though the cache received the expected invalidation call. A sidebar placeholder can render even when the real navigation is broken.
+
+  **Instead:** check the refreshed list or use the real navigation control. When the request itself is the promise, observing the boundary is appropriate. For example, a recording mailer can establish that the application requested exactly one invitation. [Choosing a test double](./testing.md#choosing-a-test-double)
+
+### Test cleanup in the production interface
+
+2026-12-02 · [testing, module-design] · Fixture cleanup adds a public deletion method to an object whose callers never use it → let the fixture release what it created and keep production lifecycle operations with the code that owns the resource · see: testing.md
+
+  A session that only refers to a workspace can appear responsible for deleting it after a test adds `session.destroy()` for teardown.
+
+  **Instead:** let the fixture that created the workspace remove it during teardown. If real callers also need to release the resource, exercise the existing production lifecycle or give the operation to its production owner. [Test environment setup](./testing.md#test-environment-setup)
+
 ### The Tab That Never Loses Focus
 2026-12-03 · [testing, e2e, playwright] · Playwright gives every Chromium tab emulated focus, so a test of what a tab does when it comes back to the front never sees it leave → in that test use full Chromium and turn focus emulation off for the tab that should lose focus · see: testing.md
 
@@ -430,16 +454,17 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 ## Claude Code
 
 2026-11-18 · [claude-code] · A subagent given a `name` when spawned from an interactive session runs as a teammate, and the `skills:` in its definition are not loaded into it (0 of 9 named builders had them; unnamed ones did, and so did named ones spawned from `claude -p`) → the definition must tell the agent to check for those skills and load any that is missing, as `builder.md` now does · seen: 1 · source: measured
-2026-11-24 · [claude-code, playwright] · The Playwright browser tools write a `.playwright-mcp/` folder into the session's starting folder and refuse to save a screenshot anywhere else ("outside allowed roots") → save there, then move the files out, and git-ignore the folder in any repo a session drives a browser from · seen: 3 · source: measured
+2026-11-24 · [claude-code, playwright] · The Playwright browser tools write a `.playwright-mcp/` folder into the session's starting folder and refuse to save a screenshot anywhere else ("outside allowed roots") → save there, then move the files out, and git-ignore the folder in any repo a session drives a browser from · seen: 5 · source: measured
 2026-11-27 · [claude-code] · A `!` command typed while the agent is mid-turn reaches the agent as a message and is not run → run it once the agent has stopped, or in another terminal without the `!`, and check afterwards that it ran · seen: 2 · source: measured
 2026-11-28 · [claude-code] · A named subagent's final report can reach the session hours late, in one batch with other reports and cut off at 16,000 characters, or not at all → spawn a subagent unnamed when its report matters, or read its last message from its transcript in the session's `subagents/` folder · seen: 1 · source: measured
-2026-11-28 · [claude-code] · A background subagent that runs a command needing approval waits for ever when nobody is at the keyboard, and reports nothing → say in its brief to run nothing that needs approval, and stop one that has sat in a single command for 20 minutes · seen: 1 · source: measured
+2026-11-28 · [claude-code] · A background subagent that runs a command needing approval waits for ever when nobody is at the keyboard, and reports nothing → say in its brief to run nothing that needs approval, and stop one that has sat in a single command for 20 minutes · seen: 2 · source: measured
 2026-12-02 · [claude-code, codex] · Claude Code's scratchpad folder spells the project path with a hyphen for each `/` and `_` (`-home-kasey-dev-wsl-Cloud-assist-Org-assist`), so a brief or a Codex agent that "corrects" it writes logs where nobody looks → copy the path exactly, and say in the brief that the spelling is deliberate · seen: 2 · source: measured
 2026-12-02 · [claude-code] · `pkill -f <pattern>` in a Bash tool call matches that call's own shell, whose command line holds the pattern, so the call kills itself (exit code 144) and nothing after it runs; a script the call starts that looks a process up by name (`pgrep -f` from Node) finds that shell the same way → write the pattern so it cannot match itself, such as `pkill -f '[t]rial-switcher'`, and in a script pick the process by its working folder (`/proc/<pid>/cwd`) as well as its name · seen: 4 · source: measured
 2026-12-02 · [claude-code, codex, hooks] · The orientation hook (`~/.claude/hooks/orient-gate.sh`, run by Claude Code and Codex) refuses reads on a branch behind `origin/main`, including a prototype or trial kept behind on purpose, and merging `main` to get past it changes what was meant to stay put → bypass one call with `CLAUDE_SKIP_ORIENT_GATE=1`, or read with `git show <branch>:<path>` · seen: 2 · source: measured
 2026-12-08 · [claude-code, hooks, worktrees] · `git worktree add` at a given commit is refused by the worktree guard (`~/.claude/hooks/worktree-guard.sh`): it wants a branch made with `-b <user>/<ticket-id>-<slug>`, a start point of `origin/main` and a folder named for the branch's ticket, and the orientation hook then refuses reads in a detached copy → add the worktree from `origin/main` on a throwaway branch, then run `git merge --ff-only <commit>` inside it · seen: 6 · source: measured
   The guard judges a command by its text, so a command that only mentions those words, in a message or a script it writes, is refused too: put such text in a file.
-2026-12-03 · [claude-code, hooks] · One Bash call that starts in a repo's main folder, makes a worktree and then edits or commits in it is refused whole by the write guard (`~/.claude/hooks/write-guard.sh`, "No work in the main clone") → make the worktree in one call, then edit and commit in a second call that starts inside it · seen: 3 · source: measured
+2026-12-03 · [claude-code, hooks] · One Bash call that starts in a repo's main folder, makes a worktree and then edits or commits in it is refused whole by the write guard (`~/.claude/hooks/write-guard.sh`, "No work in the main clone") → make the worktree in one call, then edit and commit in a second call that starts inside it · seen: 4 · source: measured
+  A subagent's shell starts in the main folder on every call, so `cd <worktree> && git commit` is refused there too: give each git command the worktree's absolute path with `git -C`.
 2026-12-08 · [claude-code] · A session left to run unattended answers every wake-up with "Login reached its time limit · Please run /login" once its sign-in expires, so background runs that finish overnight sit unhandled until someone signs in → run `/login` just before leaving a session unattended, and do not count on it acting overnight · seen: 1 · source: measured
   Whether a fresh `/login` resets the limit for the whole night is not checked.
 
@@ -447,6 +472,8 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
 ## Codex
 
+2026-11-25 · [codex, hooks] · `codex exec` skips a new or changed hook without saying so until it has been approved → approve it in the interactive app's hook review list, and check a run's log for the hook's status line before relying on it · seen: 1 · source: measured
+2026-11-25 · [codex, testing] · A Codex run with `--sandbox read-only` cannot reach Docker, so a reviewer cannot run database tests or a browser → the session that sends it runs those checks itself; a browser check is sent with the builders' sandbox and told to write nothing · seen: 2 · source: measured
 2026-12-01 · [codex] · A `codex exec` run is refused a model the Codex app offers, with `model_not_found` ("not supported when using Codex with a ChatGPT account") → the `codex` command on the path is older than the app's background server, and `codex update` cannot update it; run OpenAI's installer again (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`) and check `codex --version` · seen: 1 · source: measured
 2026-12-03 · [codex] · Codex keeps its settings, model list and session transcripts in `$CODEX_HOME`, which a profile can set (`~/.codex-work` in the work profile), so reading or editing `~/.codex` from such a terminal uses another profile's files: a model list weeks old, a setting that changes nothing → run `echo $CODEX_HOME` first and use that folder · seen: 2 · source: measured
 2026-12-03 · [codex] · `codex exec` warns "Combined user instructions use … bytes, above the 32768-byte `project_doc_max_bytes` setting" when a repo's `AGENTS.md` and the global one together pass 32 KiB, yet the limit applies only to the repo's file, which arrives whole while it alone is under 32 KiB → ignore the warning until the repo's file nears the limit; to see what an agent was given, search its session transcript, never ask a model to recall it · seen: 1 · source: measured
@@ -457,7 +484,7 @@ are not file-size thresholds or a mandatory hook/utility/component split.
 
 ## Linear
 
-Nothing yet.
+2026-11-25 · [linear] · Adding a label from a group that already has one set fails the whole `save_issue` call, so the description and status in the same call are not saved either → pass `removeLabels` for the old label with `addLabels` for the new one · seen: 1 · source: measured
 
 ---
 
@@ -469,6 +496,7 @@ Nothing yet.
 
 ## Git and GitHub
 
+2026-11-25 · [github] · A request to GitHub that answers 500 or 502 may still have done its work: a pull request was created by a call that reported failure → before retrying a create, an approval or a merge, check whether it already exists · seen: 1 · source: measured
 2026-11-30 · [git, gitleaks] · gitleaks 8.30 prints "no leaks found" and exits 0 when the `git` command it runs fails (a bad `--log-opts`, or git's colour forced on), so a broken scan looks clean → prove a scan in a test with a planted secret, and treat an `ERR` line in its output as a failure · seen: 1 · source: measured
 2026-12-02 · [github, linear] · When GitHub never starts CI on a pull request, closing and reopening it sends the event again and can start it, but Linear's GitHub link then moves the tickets it closes back to In Progress, sometimes after they are Done → after a reopen, check those tickets' status once the pull request has merged · seen: 1 · source: measured
 2026-12-09 · [github] · `gh pr checks <n> --watch` started straight after `gh pr create` exits at once with "no checks reported", because CI has not registered its checks yet → wait about 45 seconds first, and read every check's result with a plain `gh pr checks <n>` before approving · seen: 2 · source: measured
@@ -484,5 +512,13 @@ Nothing yet.
 2026-11-13 · [spark, ssh] · `ssh spark` now and then fails with "Connection timed out during banner exchange" while the box is healthy → retry, with `-o ConnectTimeout=30` · seen: 1 · source: measured
 2026-11-13 · [docker] · A file bind-mounted on its own into a container still shows the old contents after the file is replaced by a copy (`tar`, `scp`), so a reload reads nothing new → restart the container, or mount the folder · seen: 1 · source: measured
 2026-11-24 · [hal, networking, testing] · On `hal`, a connection to a closed localhost port sometimes hangs for minutes instead of being refused (WSL2 with mirrored networking; it comes and goes) → a "service is down" test or check must use a listener it controls (one that refuses, one that accepts and never answers), never a closed port, and a local failure path may run to its full timeout · seen: 2 · source: measured
+2026-11-27 · [hal, multipass] · A `multipass.exe` call from WSL can hang for ever, even after its command has finished → give every call `</dev/null` and a `timeout`, and move files with `multipass.exe transfer` · seen: 1 · source: measured
+  `multipass.exe transfer` to a WSL path prints "cannot set permissions" and exits non-zero although the copy is complete: compare checksums.
+  `multipass.exe transfer` to or from standard input or output (`-`) corrupts a binary file: transfer to a real file path, or send base64 and compare checksums.
+2026-11-27 · [hal, wsl, multipass] · A Multipass machine fails to launch for lack of memory while WSL is holding tens of gigabytes of file cache → check Windows' free memory first; dropping the cache as root (`sync; echo 1 > /proc/sys/vm/drop_caches`) frees some at once, and a lower cap in `.wslconfig` applies only after WSL restarts · seen: 1 · source: measured
+  Seen with WSL holding 76 GB, 63 GB of it cache: the drop gave Windows back about 10 GB.
 2026-11-30 · [hal, claude-code] · The shell behind the Bash tool on `hal` is zsh, so an unquoted `*` that matches no file aborts the whole command with "no matches found" (`grep --include=*.json`, a `for` loop over a pattern) → quote every pattern that is meant for the program and not for the shell · seen: 1 · source: measured
+2026-12-03 · [hal, claude-code] · In zsh the variable `path` is the command search path itself, so a loop such as `for path in …` empties `PATH` and every later command is "not found"; zsh also does not split an unquoted `$var` into words, so a list held in one arrives as a single word → never name a variable `path`, and hold a list in an array · seen: 2 · source: measured
+2026-12-03 · [hal, docker] · Docker on `hal` is Docker Desktop's engine, not WSL's: `--network host` is Docker Desktop's own VM, so a container cannot reach a server on WSL's `127.0.0.1`, and at times its containers have no DNS and no route out, so an image build cannot download packages → test a container's network before relying on it, reach a WSL service with `--network container:<name>`, and for a build pass the packages in through a build context · seen: 2 · source: measured
+  On 3 December a build worked with `--network host --add-host registry.npmjs.org:<address>`. On 9 December no network mode had a way out, and `host.docker.internal` timed out.
 2026-12-01 · [hal, ssh] · When no key agent is running on `hal`, a login that cannot prompt fails with "Permission denied (publickey)" straight after "Server accepts key", because the key `~/.ssh/id_ed25519` has a passphrase → check `SSH_AUTH_SOCK=/tmp/kasey-ssh-agent.sock ssh-add -l`; if it holds no key, ask Kasey to run `ssh-agent -a /tmp/kasey-ssh-agent.sock` and then `ssh-add` with that socket · seen: 1 · source: measured

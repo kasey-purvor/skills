@@ -1,449 +1,198 @@
 ---
 name: superpower-test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use before implementing a feature or bug fix, refactoring existing behaviour, or adding regression coverage to existing code.
 ---
 
 # Test-Driven Development (TDD)
 
-## Overview
+When adding or changing behaviour, write a test that shows what the code should do. Run it and check that it fails for the reason you expected. Make the smallest change that meets the requirement, see the test pass, then refactor with the tests green.
 
-Write the test first. Watch it fail. Write minimal code to pass.
+Choose a case from the requirement while you can still observe the old behaviour. If a task is due *at noon*, test noon itself. Code that uses `now > dueAt` passes a test at 12:01 while still getting noon wrong.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
+## When to work test-first
 
-**Violating the letter of the rules is violating the spirit of the rules.**
+- **New or changed behaviour.** Write the test before implementing the change.
+- **Bug fix.** Start with a test that reproduces the bug. If an existing test already fails for that reason, use it.
+- **Behaviour-preserving refactor.** Start by running the tests that cover what callers rely on. If an important behaviour is uncovered, capture it in a test before changing the code. Keep those tests passing through the refactor.
+- **Adding coverage for existing behaviour.** Choose a realistic regression and an input that would expose it. The first run may pass. If it is unclear whether the test catches that regression, use the [break-it check](../dev-standards-handbook/topics/testing.md#prove-the-test-can-fail).
+- **Generated code and configuration.** Both can change behaviour. Check what the generator produces or what the application does with the setting.
+- **Throwaway prototype.** It may need no tests at all. If the human has already settled this, follow their decision. Otherwise ask them whether they want any, through the assigning agent if you are working as a subagent. If they do, choose a check that answers the question the prototype was built to explore.
 
-## When to Use
+## Choose the first behaviour to test
 
-**Always:**
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
+Start with one action through an interface a user or caller uses and the outcome they should observe. A test that promises to reject one bad field can start with a known-valid payload, change that field alone, and check which field was rejected. A second missing field could otherwise make the broken validator look correct.
 
-**Exceptions (ask your human partner):**
-- Throwaway prototypes
-- Generated code
-- Configuration files
+Use the ticket, brief and existing contract to settle the outcome. If inviting someone twice should send only one email, you can test that straight away. Ask only if the work also needs a decision those sources leave open, such as whether the second request returns the existing invitation or an error. Ask the assigning agent on delegated work, or the human when working directly with them.
 
-Thinking "skip TDD just this once"? Stop. That's rationalization.
+## If the code came first
 
-## The Iron Law
-
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
-
-Test first is the default, not an option. Code written before its test is a departure from that default: say so in your report. Do not delete it: write the test now, then prove the test can fail with the break-it check below. A test nobody has seen fail proves nothing.
-
-## Before the First Test — Agree the Plan
-
-TDD tells you *how* to build, not *what* matters. Before the first RED, settle that with your human partner:
-
-- What should the public interface look like?
-- Which behaviours matter most? **You can't test everything** — target critical paths and complex logic, not every conceivable edge case.
-
-List the behaviours (not implementation steps), get agreement, then start the cycle. One agreed behaviour becomes one RED→GREEN loop.
+If the change called for test-first work and you implemented it first, keep the implementation. Write the test from the requirement and run it. An expected failure gives you a starting point. If the test passes immediately, check it against the pre-fix behaviour or a realistic fault, then rerun it on the working code. Report the order you actually observed. The handbook gives the [break-it check](../dev-standards-handbook/topics/testing.md#prove-the-test-can-fail).
 
 ## Red-Green-Refactor
 
-```dot
-digraph tdd_cycle {
-    rankdir=LR;
-    red [label="RED\nWrite failing test", shape=box, style=filled, fillcolor="#ffcccc"];
-    verify_red [label="Verify fails\ncorrectly", shape=diamond];
-    green [label="GREEN\nMinimal code", shape=box, style=filled, fillcolor="#ccffcc"];
-    verify_green [label="Verify passes\nAll green", shape=diamond];
-    refactor [label="REFACTOR\nClean up", shape=box, style=filled, fillcolor="#ccccff"];
-    next [label="Next", shape=ellipse];
+Aim for one behaviour per cycle. You can list several cases before you start. Take the first through an expected failure, a passing implementation, and any refactoring it needs. Use what you learn to choose the next case.
 
-    red -> verify_red;
-    verify_red -> green [label="yes"];
-    verify_red -> red [label="wrong\nfailure"];
-    green -> verify_green;
-    verify_green -> refactor [label="yes"];
-    verify_green -> green [label="no"];
-    refactor -> verify_green [label="stay\ngreen"];
-    verify_green -> next;
-    next -> red;
-}
-```
+One behaviour can need several assertions. For a £10 transfer, checking that the sender has £10 less and the recipient has £10 more shows that the money moved correctly. Rejecting a transfer when funds are insufficient is a separate behaviour that can drive its own cycle.
 
-### One Test at a Time — Never Batch
-
-Write ONE failing test, make it pass, then write the next. **Do not write all the tests up front and then all the code.**
-
-Batching tests ahead of code tests *imagined* behaviour: you commit to the shape of things before you understand the implementation, and end up with tests that pass when behaviour breaks and break when it doesn't. Each test should respond to what the previous cycle taught you.
-
-```
-WRONG:  test1, test2, test3   then   impl1, impl2, impl3
-RIGHT:  test1 → impl1  →  test2 → impl2  →  test3 → impl3
-```
+1. Write a test for a successful transfer → see it fail → make it pass → refactor if useful.
+2. Write a test for insufficient funds → see it fail → make it pass → refactor if useful.
 
 ### RED - Write Failing Test
 
-Write one minimal test showing what should happen.
+Write a focused test whose name says what should happen. Work out the expected result from the requirement. Choose inputs that would expose a failure.
 
-<Good>
 ```typescript
-test('retries failed operations 3 times', async () => {
+test('returns the result when the third attempt succeeds', async () => {
   let attempts = 0;
-  const operation = () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
+  const operation = async () => {
+    attempts += 1;
+    if (attempts < 3) {
+      throw new Error('temporary failure');
+    }
+    return 'saved';
   };
 
   const result = await retryOperation(operation);
 
-  expect(result).toBe('success');
+  expect(result).toBe('saved');
   expect(attempts).toBe(3);
 });
 ```
-Clear name, tests real behavior, one thing
-</Good>
 
-<Bad>
-```typescript
-test('retry works', async () => {
-  const mock = jest.fn()
-    .mockRejectedValueOnce(new Error())
-    .mockRejectedValueOnce(new Error())
-    .mockResolvedValueOnce('success');
-  await retryOperation(mock);
-  expect(mock).toHaveBeenCalledTimes(3);
-});
-```
-Vague name, tests mock not code
-</Bad>
-
-**Requirements:**
-- One behavior
-- Clear name
-- Real code (no mocks unless unavoidable)
+The count confirms that the operation ran three times. The result confirms that the caller received `'saved'`. A retry function that discarded the successful value would still pass a count-only test. A mock can supply the same two failures and a success.
 
 ### Verify RED - Watch It Fail
 
-**MANDATORY. Never skip.**
+Before changing the implementation, run the new test with the project’s test command. Confirm that the intended test ran.
 
-```bash
-npm test path/to/test.test.ts
-```
+**Did it fail for the expected reason?** In the retry example, the operation succeeds on the third attempt, but the caller receives `undefined` instead of `'saved'`. That is the failure to take into GREEN.
 
-Confirm:
-- Test fails (not errors)
-- Failure message is expected
-- Fails because feature missing (not typos)
+**Did it fail before reaching an assertion?** Check why. A `temporary failure` reaching the caller on the first attempt is valid evidence if you’re fixing a missing retry. A misspelled import prevents the test from exercising the behaviour at all. Fix the import and rerun.
 
-**Test passes straight away?** Either the behaviour already exists or the test is wrong. Run the break-it check below to find out which.
-
-**Test errors?** Fix error, re-run until it fails correctly.
+**Did it pass straight away?** If the required behaviour already exists and you need to establish what this test catches, use the [break-it check](../dev-standards-handbook/topics/testing.md#prove-the-test-can-fail). If the behaviour is missing, revisit the setup and assertions until the test exposes the gap.
 
 ### GREEN - Minimal Code
 
-Write simplest code to pass the test.
+Make the smallest change that delivers the agreed behaviour for callers. Use the failure you observed to decide what needs to change.
 
-<Good>
-```typescript
-async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
-  for (let i = 0; i < 3; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      if (i === 2) throw e;
-    }
-  }
-  throw new Error('unreachable');
-}
+Suppose `retryOperation` already makes the required attempts, but its caller receives `undefined` when the operation succeeds. The fix belongs in the existing retry loop’s `try` block.
+
+```diff
+- await operation();
+- return;
++ return await operation();
 ```
-Just enough to pass
-</Good>
 
-<Bad>
-```typescript
-async function retryOperation<T>(
-  fn: () => Promise<T>,
-  options?: {
-    maxRetries?: number;
-    backoff?: 'linear' | 'exponential';
-    onRetry?: (attempt: number) => void;
-  }
-): Promise<T> {
-  // YAGNI
-}
-```
-Over-engineered
-</Bad>
-
-Don't add features, refactor other code, or "improve" beyond the test.
+Returning the operation’s value works for `'saved'` and for any other successful result. Keep the established retry policy unless the requirement calls for a change to it.
 
 ### Verify GREEN - Watch It Pass
 
-**MANDATORY.**
+Rerun the test that failed and confirm the intended test ran.
 
-```bash
-npm test path/to/test.test.ts
-```
+**Did it pass?** Check the runner’s final result. A failure during cleanup can surface after every assertion has passed. Investigate unexpected errors or warnings.
 
-Confirm:
-- Test passes
-- Other tests still pass
-- Output pristine (no errors, warnings)
+**Is it still red?** Check the implementation, test setup and expected result against the requirement. Fix the cause and keep the test able to catch the original fault.
 
-**Test fails?** Fix code, not test.
+**Which other tests should run?** For a shared retry loop, run the existing cases for immediate success and for exhausting all attempts. Follow the project’s rules for wider checks.
 
-**Other tests fail?** Fix now.
+**Did other tests fail?** Fix regressions introduced by the change and report any unresolved failures alongside the checks that passed.
 
-### REFACTOR - Clean Up
+### Refactor and repeat
 
-After green only:
-- Remove duplication
-- Improve names
-- Extract helpers
+Once the relevant tests pass, simplify the implementation or its tests where that makes them easier to understand or change. Preserve the behaviour callers rely on and the failures the tests can catch.
 
-Keep tests green. Don't add behavior.
+If several retry tests share setup, a helper such as `succeedsOnAttempt(3)` can still show the reader why three calls are expected. For a single short test, the setup may be clearer inline.
 
-### Repeat
-
-Next failing test for next feature.
-
-## The Break-It Check — Proving a Test Can Fail
-
-Use this whenever a test passed without you seeing it fail: the behaviour already existed, or the code was written first.
-
-1. Before you break anything, commit the file or copy it aside, so you can prove afterwards that it is back as it was.
-2. Make the smallest change to the production code that removes exactly the behaviour the test claims to check: drop the guard, flip the condition, remove the filter. Do not delete the whole function; that turns every test red and proves nothing. If no code provides the behaviour at all, the test is wrong: fix it until it fails, then leave this check and carry on from GREEN.
-3. Run the test. It must fail on the assertion for that behaviour, with the message you expect. A compile error, an import error or a setup failure does not count.
-4. Put the code back exactly. Compare with what you saved in step 1 (`git diff -- <file>` if you committed it, `diff` against the copy if you copied it): it must show nothing. Then run the test again and see it pass. Never commit the broken state.
-5. Break one behaviour at a time, and give each behaviour its own break. A test that stays green while its behaviour is broken is not testing it: put the code back as in step 4, fix the test, then run this check again from step 1.
-6. If the behaviour depends on timing, concurrency or randomness, repeat steps 2 to 4, running the test several times at steps 3 and 4: every broken run fails, every restored run passes.
-7. In your report, list each test proved this way: why it was not seen failing first (the behaviour already existed, or the code came first), what you broke, and the failure message.
-
-## The Green Bar Is Sacred — Never Fake It
-
-When a test is RED and you can't quickly get it green, there is exactly one honest move: **make the production code satisfy the test as written.** A red bar means the code is wrong — not that the test is inconvenient.
-
-**Forbidden — every one of these is lying about whether the code works:**
-
-- **Weakening the assertion** — `toBe(80)` → `toBeDefined()`/`toBeTruthy()`, loosening an exact check to a partial one, or dropping a field you can't satisfy.
-- **Dodging the test** — `.skip`, `xit`, an early `return`, commenting it out, or `it.only` to sideline the tests that would fail.
-- **Swallowing failure** — wrapping the assertion in `try/catch`, an empty catch, or softening a `.rejects` so nothing can fail.
-- **Tautological asserts** — computing the expected value with the same code you're testing, or asserting a value equals itself. Expected values are hand-derived literals, worked out independently of the implementation.
-- **Blind snapshot updates** — running `-u`/`--updateSnapshot` to bless whatever came out, without reading the diff.
-- **Forcing the compiler green** — `any`, `as`, or `@ts-expect-error` in the test just to make it build.
-- **Mocking the thing under test** so it hands back the expected answer.
-- **Special-casing the test** — production code that matches the test's particular values (a hard-coded id, say), or detects that it is running under test, so the test passes without the real rule being implemented.
-- **Narrowing the run** — changing which test files the runner picks up, or accepting a run that found no tests, so the failing test never executes.
-- **Buying time** — raising a test's timeout or turning on test retries until it goes green, without finding out why it was slow or flaky. A timeout that was genuinely too short may be raised; say why in your report.
-- **Bending shared test data** — editing a shared fixture or helper so this test passes, when other tests rely on it. A change the ticket needs is fine: re-run every test that uses it.
-
-**Changing the *test* is allowed only when the *specification* changed — and that is your human partner's call, said out loud, not a silent edit.** If you're stuck, say so and ask. Reporting "I made it pass" while any of the above is true is a false report.
-
-### Gate
-
-```
-Test is RED and you're about to edit the TEST (not the code):
-  STOP.
-  Did the required behaviour actually change?
-    NO  → the code is wrong. Fix the code.
-    YES → get your human partner's explicit agreement first, THEN change the test.
-  Never weaken, skip, or swallow to reach green.
-```
-
-## Before You Hand Over — Keep Only What Earns Its Place
-
-A test helps you build, and then it runs on every change for ever. Before you report, go back over the tests you wrote. This is about tests that are green: deleting or loosening a red test is still faking the result.
-
-- **Write the code so its decision can be called.** A script that runs from top to bottom can only be tested by running all of it. Put the deciding in a function, test that with made-up input, and keep one or two runs of the whole program for what depends on the real tools.
-- **Never wait out a real timeout.** Make the timeout a setting, and give the test a few milliseconds.
-- **Merge cases that take the same path.** Six inputs through one line of code are one case, or one table.
-- **When your change replaces something, delete what it replaced, with its tests.** That is not weakening a test.
-- **Not everything earns a kept test.** If it broke, would someone see it at once, with nothing wrong merged or shipped? A developer's launcher is the usual case. Keep one test that it works, build its edge cases test-first if that helps you, and delete those tests before you hand over. The same goes for a fix: write the failing test, make the fix, then decide whether the test stays. A test of a protection (who may see or do what) always stays.
-
-In your report, list each test you deleted or did not keep, with one line of reason.
+Rerun the affected tests after any refactor. Start another cycle if there is another behaviour the agreed change requires.
 
 ## Good Tests
 
 | Quality | Good | Bad |
 |---------|------|-----|
-| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
-| **Clear** | Name describes behavior | `test('test1')` |
-| **Shows intent** | Demonstrates desired API | Obscures what code should do |
+| **Minimal** | One behaviour. A transfer test checks both the debit and the credit. | One test checks a transfer and a change to notification preferences. |
+| **Clear** | Names the outcome, e.g. `rejects a second debit` | `test('test1')` |
+| **Shows intent** | Shows what a caller supplies and receives | Obscures what code should do |
 | **Cheapest proof** | Calls the decision with made-up input | Starts a whole program, or builds a repository, for each case of one rule |
-| **No real waiting** | The timeout is a setting, milliseconds in the test | Sleeps, or waits for a real timeout to run out |
+| **Timing** | Advance a controlled clock, or wait for an observable event with a deadline. | Sleep for a fixed interval and assume the work finished. |
 
-## Why Order Matters
+For a task due at noon, give the scheduling rule two times. It should report that the task is pending at 11:59:59 and due at noon. Both cases can run immediately. To check that the scheduler actually starts a due task, give it an already-due task and wait for a start signal with a deadline.
 
-**"I'll write tests after to verify it works"**
+## When a test fails
 
-Tests written after code pass immediately. Passing immediately proves nothing:
-- Might test wrong thing
-- Might test implementation, not behavior
-- Might miss edge cases you forgot
-- You never saw it catch the bug
+Use the agreed requirement to decide what needs correcting. For a £100 price with a 20% discount, the expected total is £80. If the calculation returns £85, fix the calculation. If the test expects £85, correct the expectation and explain why. Replacing `toBe(80)` with `toBeDefined()` would accept either answer.
 
-Test-first forces you to see the test fail, proving it actually tests something.
+### Red flags during a run
 
-**"I already manually tested all the edge cases"**
+- **A test went green after only its expectation or setup changed.** Check the change against the requirement and confirm the known bad result still fails.
+- **The intended case disappeared.** Check the selected command, skips, early returns and swallowed errors. Run the case by name when it is unclear whether it executed.
+- **It passed on retry.** Look for data left by another test or timing the test does not control. Report the first failure and what the rerun showed.
 
-Manual testing is ad-hoc. You think you tested everything but:
-- No record of what you tested
-- Can't re-run when code changes
-- Easy to forget cases under pressure
-- "It worked when I tried it" ≠ comprehensive
+The handbook has [other ways a run can hide a fault](../dev-standards-handbook/topics/testing.md#anti-patterns).
 
-Automated tests are systematic. They run the same way every time.
+## Common rationalisations
 
-**"Deleting X hours of work is wasteful"**
+| Thought | What to do |
+| --- | --- |
+| “I already tested it manually.” | Use the exact input that revealed the bug in a regression test when the behaviour needs lasting protection. |
+| “Existing code has no tests.” | Start with the behaviour this change touches. An existing failure can drive a fix. An existing promise can be captured before a refactor. |
+| “This test needs too much setup.” | Identify the fault. A price rule can take two numbers. A database constraint needs the database that enforces it. Show the decisive input in the test and move repeated, incidental setup into a helper. |
+| “I have to mock everything.” | Try the real in-process collaborators together. A recording mailer can show the invitation requested one email. Delivery needs evidence from the receiving end. |
 
-You do not have to delete it. But tests added afterwards pass straight away, and a pass you have never seen fail proves nothing. Keep the code, write the tests, and prove each one with the break-it check before you rely on it.
-
-The real waste is code you can't trust. Working code without real tests is technical debt.
-
-**"TDD is dogmatic, being pragmatic means adapting"**
-
-TDD IS pragmatic:
-- Finds bugs before commit (faster than debugging after)
-- Prevents regressions (tests catch breaks immediately)
-- Documents behavior (tests show how to use code)
-- Enables refactoring (change freely, tests catch breaks)
-
-"Pragmatic" shortcuts = debugging in production = slower.
-
-**"Tests after achieve the same goals - it's spirit not ritual"**
-
-No. Tests-after answer "What does this do?" Tests-first answer "What should this do?"
-
-Tests-after are biased by your implementation. You test what you built, not what's required. You verify remembered edge cases, not discovered ones.
-
-Tests-first force edge case discovery before implementing. Tests-after verify you remembered everything (you didn't).
-
-30 minutes of tests after ≠ TDD. You get coverage, lose proof tests work.
-
-## Common Rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-| "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
-| "The code already works, the tests are a formality" | A test you have not seen fail proves nothing. Run the break-it check. |
-| "I'll keep the code and test it later" | Later rarely comes. Write the test now and run the break-it check. |
-| "Need to explore first" | Fine. Then throw the exploration away, or keep it and treat it as code written before its test. |
-| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
-| "TDD will slow me down" | TDD faster than debugging. Pragmatic = test-first. |
-| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
-| "Existing code has no tests" | You're improving it. Add tests for existing code. |
-| "Just loosen the assertion to get green" | Weakening a test to pass is faking the result. Fix the code. |
-| "I'll `.skip` it and come back" | A skipped test is a lie of omission. Make it pass or ask for help. |
-
-## Red Flags - STOP
-
-- Code before test
-- Test after implementation
-- Test passes immediately and you moved on without the break-it check
-- Can't explain why test failed
-- Tests added "later"
-- Rationalizing "just this once"
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "The code already works, so the test is a formality"
-- "TDD is dogmatic, I'm being pragmatic"
-- "This is different because..."
-- Weakening, deleting, or `.skip`-ing a test to make it pass
-- Wrapping an assertion in try/catch or otherwise swallowing a failure
-- Asserting a value against the code's own output (tautology)
-- Running `--updateSnapshot` without reading the diff
-- Saying "I made it pass" after softening the test
-
-**All of these mean: stop and put it right before going on.** Code without a proven test gets the break-it check. A weakened test gets restored.
+Keep test-only setup and cleanup with the tests. Give a production object a lifecycle operation when its real callers need one. For a worked example of preserving the behaviour under test, see [Choosing a test double](../dev-standards-handbook/topics/testing.md#choosing-a-test-double). The handbook collects recurring mistakes under [When Writing Tests](../dev-standards-handbook/topics/pitfalls.md#when-writing-tests).
 
 ## Example: Bug Fix
 
-**Bug:** Empty email accepted
+The form accepts an empty email address. It should return the validation message `Email required`.
 
 **RED**
+
 ```typescript
-test('rejects empty email', async () => {
+test('returns the required-email message for an empty address', async () => {
   const result = await submitForm({ email: '' });
   expect(result.error).toBe('Email required');
 });
 ```
 
 **Verify RED**
+
 ```bash
 $ npm test
 FAIL: expected 'Email required', got undefined
 ```
 
 **GREEN**
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) {
-    return { error: 'Email required' };
-  }
-  // ...
-}
+
+```diff
+ function submitForm(data: { email?: string }) {
++  if (!data.email?.trim()) {
++    return { error: 'Email required' };
++  }
+   return submitToService(data);
+ }
 ```
 
 **Verify GREEN**
+
 ```bash
 $ npm test
 PASS
 ```
 
 **REFACTOR**
-Extract validation for multiple fields if needed.
 
-## Verification Checklist
+If several fields now share the same validation rule, simplify it while the test stays green.
 
-Before marking work complete:
+**Intermittent bug reports.** Arrange the suspected trigger, such as two requests overlapping after a read. If the original failure still eludes you, record what you tried, what the test actually exercised and what remains unverified.
 
-- [ ] Every behaviour the ticket asks for has a test, through the code's public interface
-- [ ] Watched each test fail before implementing; any that did not, proved with the break-it check and reported
-- [ ] Each test failed for expected reason (feature missing, not typo)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
-- [ ] Output pristine (no errors, warnings)
-- [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered, where a failure would be silent or would cost something
-- [ ] Nothing on the forbidden list was used to reach green
-- [ ] Expected values are hand-derived, not recomputed by the code under test
-- [ ] Went back over the tests you wrote, and each one kept earns its place
+## Decide which tests to keep
 
-Can't check all boxes? Go back and close the gap before you report done.
+Before handover, name the realistic fault each new or changed test catches. Look at neighbouring tests and at tests of any production path you retired, including files outside the patch. Retarget tests of behaviour callers still rely on. Drop a redundant case when you can name where the same fault is still caught.
 
-## When Stuck
+A permission helper can deny access while a route forgets to call it. If you replace the route test, show that the retained test still fails when the route omits the check. The handbook covers [what a test costs and when it earns its place](../dev-standards-handbook/topics/testing.md#what-a-test-costs-and-when-it-earns-its-place).
 
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify design. |
+## Handover checklist
 
-## Debugging Integration
-
-Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
-
-Never fix bugs without a test. Whether that test stays once the fix is in is settled by "Before You Hand Over" above.
-
-## Testing Anti-Patterns
-
-When adding mocks or test utilities, read @testing-anti-patterns.md to avoid common pitfalls:
-- Testing mock behavior instead of real behavior
-- Adding test-only methods to production classes
-- Mocking without understanding dependencies
-
-## Final Rule
-
-```
-Production code → its test was seen failing:
-  before the code was written (the default), or
-  by the break-it check, reported, when the code came first
-Otherwise → not TDD
-```
-
-No exceptions without your human partner's permission.
+- [ ] Name the behaviour and the evidence. For test-first work, give the failure before the change and the pass afterwards. For code-first work, report the actual order and which fault you checked. For a refactor, give the results before and after. When adding coverage alone, name the regression the case catches and what you observed.
+- [ ] Identify the version tested once in the handover. Give the commit if it matches the run. For a working copy, identify the base commit and the local changes included. If a later edit affects a result, rerun that check or say what still needs verifying.
+- [ ] Give the commands and their final results, including cleanup. Check that the intended project command collects and runs the retained cases. Identify required checks that failed, were skipped, passed only on retry or could not run.
+- [ ] Name each test removed or replaced, including one written to drive the change and then discarded. Give a one-line reason for each and identify what still protects any behaviour callers rely on.
