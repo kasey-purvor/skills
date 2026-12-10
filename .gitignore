@@ -2,3 +2,6 @@
 synced/
 .trash/
 __pycache__/
+
+# Copies of the subagent definitions made before they were under git; kept on disk only
+subagents/*.bak-*
